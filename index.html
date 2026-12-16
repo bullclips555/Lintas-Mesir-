@@ -851,13 +851,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Paspor / KTP (Kompres Otomatis)</label>
-            <input type="file" accept="image/*" onchange="handleDocumentImageUpload(event, 'ktp')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
-            <img id="preview-ktp" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-slate-200" alt="Pratinjau Paspor/KTP" />
+            <input type="file" id="cust-file-ktp" accept="image/*" onchange="handleDocumentImageUpload(event, 'ktp')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
+            <div id="preview-wrap-ktp" class="hidden mt-2 relative">
+              <img id="preview-ktp" class="h-24 w-full object-cover rounded-lg border border-slate-200" alt="Pratinjau Paspor/KTP" />
+              <button type="button" onclick="removeCustomerPhoto('ktp')" class="mt-1.5 w-full py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-trash"></i> Hapus Foto Paspor/KTP
+              </button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Foto SIM (Kompres Otomatis)</label>
-            <input type="file" accept="image/*" onchange="handleDocumentImageUpload(event, 'sim')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
-            <img id="preview-sim" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-slate-200" alt="Pratinjau SIM" />
+            <input type="file" id="cust-file-sim" accept="image/*" onchange="handleDocumentImageUpload(event, 'sim')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
+            <div id="preview-wrap-sim" class="hidden mt-2 relative">
+              <img id="preview-sim" class="h-24 w-full object-cover rounded-lg border border-slate-200" alt="Pratinjau SIM" />
+              <button type="button" onclick="removeCustomerPhoto('sim')" class="mt-1.5 w-full py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-trash"></i> Hapus Foto SIM
+              </button>
+            </div>
           </div>
         </div>
         <div>
@@ -870,6 +880,42 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('customer-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Data Penyewa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3B: EDIT DATA SOPIR                                 -->
+  <!-- ========================================================= -->
+  <div id="driver-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Edit Data Sopir</h3>
+        <button onclick="closeModal('driver-modal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="saveDriverForm(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="drv-edit-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sopir *</label>
+          <input type="text" id="drv-edit-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp *</label>
+          <input type="text" id="drv-edit-wa" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+          <select id="drv-edit-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="Aktif">Aktif</option>
+            <option value="Libur">Libur</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('driver-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Sopir</button>
         </div>
       </form>
     </div>
@@ -2660,8 +2706,10 @@
     // =========================================================
     function openQuickCustomerModal(customerId = null) {
       tempCustomerPhotos = { ktp: '', sim: '' };
-      document.getElementById('preview-ktp').classList.add('hidden');
-      document.getElementById('preview-sim').classList.add('hidden');
+      document.getElementById('cust-file-ktp').value = '';
+      document.getElementById('cust-file-sim').value = '';
+      document.getElementById('preview-wrap-ktp').classList.add('hidden');
+      document.getElementById('preview-wrap-sim').classList.add('hidden');
 
       if (customerId) {
         const c = appState.penyewa.find(item => item.id === customerId);
@@ -2676,15 +2724,13 @@
         document.getElementById('cust-status').value = c.status;
         if (c.fotoKtp) {
           tempCustomerPhotos.ktp = c.fotoKtp;
-          const img = document.getElementById('preview-ktp');
-          img.src = c.fotoKtp;
-          img.classList.remove('hidden');
+          document.getElementById('preview-ktp').src = c.fotoKtp;
+          document.getElementById('preview-wrap-ktp').classList.remove('hidden');
         }
         if (c.fotoSim) {
           tempCustomerPhotos.sim = c.fotoSim;
-          const img = document.getElementById('preview-sim');
-          img.src = c.fotoSim;
-          img.classList.remove('hidden');
+          document.getElementById('preview-sim').src = c.fotoSim;
+          document.getElementById('preview-wrap-sim').classList.remove('hidden');
         }
       } else {
         document.getElementById('customer-modal-title').textContent = 'Tambah Data Penyewa Baru';
@@ -2698,6 +2744,14 @@
       }
 
       document.getElementById('customer-modal').classList.remove('hidden');
+    }
+
+    function removeCustomerPhoto(type) {
+      tempCustomerPhotos[type] = '';
+      document.getElementById(`cust-file-${type}`).value = '';
+      document.getElementById(`preview-${type}`).src = '';
+      document.getElementById(`preview-wrap-${type}`).classList.add('hidden');
+      showToast(`Foto ${type === 'ktp' ? 'Paspor/KTP' : 'SIM'} dihapus dari form.`);
     }
 
     function handleDocumentImageUpload(event, type) {
@@ -2716,9 +2770,8 @@
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressedData = canvas.toDataURL('image/jpeg', 0.7);
           tempCustomerPhotos[type] = compressedData;
-          const previewEl = document.getElementById(`preview-${type}`);
-          previewEl.src = compressedData;
-          previewEl.classList.remove('hidden');
+          document.getElementById(`preview-${type}`).src = compressedData;
+          document.getElementById(`preview-wrap-${type}`).classList.remove('hidden');
         };
         img.src = e.target.result;
       };
@@ -2822,15 +2875,25 @@
         `;
       }).join('');
 
-      document.getElementById('drivers-list').innerHTML = appState.sopir.map(d => `
+      document.getElementById('drivers-list').innerHTML = appState.sopir.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-3">Belum ada data sopir.</p>`
+        : appState.sopir.map(d => `
         <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <p class="font-bold text-xs text-slate-900">${d.nama}</p>
-            <p class="text-[11px] text-slate-500">${d.wa}</p>
+          <div class="min-w-0">
+            <p class="font-bold text-xs text-slate-900 truncate">${d.nama}</p>
+            <p class="text-[11px] text-slate-500 truncate">${d.wa}</p>
           </div>
-          <button onclick="toggleDriverStatus('${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${d.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
-            ${d.status}
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleDriverStatus('${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${d.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+              ${d.status}
+            </button>
+            <button onclick="openEditDriverModal('${d.id}')" title="Edit Sopir" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs transition">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button onclick="deleteDriver('${d.id}')" title="Hapus Sopir" class="p-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs transition">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
         </div>
       `).join('');
     }
@@ -2858,6 +2921,42 @@
       if (!drv) return;
       drv.status = drv.status === 'Aktif' ? 'Libur' : 'Aktif';
       saveAppState();
+      renderCustomersAndDrivers();
+    }
+
+    function openEditDriverModal(driverId) {
+      const drv = appState.sopir.find(d => d.id === driverId);
+      if (!drv) return;
+      document.getElementById('drv-edit-id').value = drv.id;
+      document.getElementById('drv-edit-name').value = drv.nama;
+      document.getElementById('drv-edit-wa').value = drv.wa;
+      document.getElementById('drv-edit-status').value = drv.status;
+      document.getElementById('driver-modal').classList.remove('hidden');
+    }
+
+    function saveDriverForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('drv-edit-id').value;
+      const drv = appState.sopir.find(d => d.id === id);
+      if (!drv) return;
+      drv.nama = document.getElementById('drv-edit-name').value.trim();
+      drv.wa = document.getElementById('drv-edit-wa').value.trim();
+      drv.status = document.getElementById('drv-edit-status').value;
+      saveAppState();
+      closeModal('driver-modal');
+      showToast(`Data sopir ${drv.nama} berhasil diperbarui!`);
+      renderCustomersAndDrivers();
+    }
+
+    function deleteDriver(driverId) {
+      const activeTx = appState.transaksi.some(t => t.idSopir === driverId && t.status !== 'Selesai' && t.status !== 'Batal');
+      if (activeTx) {
+        showToast('Sopir masih terdaftar di jadwal booking aktif.', 'warning');
+        return;
+      }
+      appState.sopir = appState.sopir.filter(d => d.id !== driverId);
+      saveAppState();
+      showToast('Data sopir berhasil dihapus.');
       renderCustomersAndDrivers();
     }
 
