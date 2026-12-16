@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lintas Mesir - Sistem Manajemen Rental Mobil</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRious untuk Generate QRIS Dinamis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* CSS Khusus Cetak Dokumen A4 / Simpan PDF */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-modal, #print-modal * {
+        visibility: visible !important;
+      }
+      #print-modal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      #print-modal-header, .no-print {
+        display: none !important;
+      }
+      #printable-document {
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 8mm 10mm !important;
+        margin: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-slate-100 text-slate-800 pb-20 md:pb-0">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
+
+  <!-- SIDEBAR DESKTOP -->
+  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 text-white z-30 shadow-xl">
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-800">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-emerald-500/20">
+        <i class="fa-solid fa-car-side"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm tracking-tight leading-tight">LINTAS MESIR</h1>
+        <p class="text-[11px] text-slate-400">Rental & Operasional Kairo</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-600 text-white shadow-sm">
+        <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+        <span>Dashboard & Kalender</span>
+      </button>
+      <button onclick="switchTab('transaksi')" data-nav="transaksi" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+        <span>Transaksi & Booking</span>
+      </button>
+      <button onclick="switchTab('penyewa')" data-nav="penyewa" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-id-card w-5 text-center"></i>
+        <span>Penyewa & Sopir</span>
+      </button>
+      <button onclick="switchTab('armada')" data-nav="armada" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-wrench w-5 text-center"></i>
+        <span>Armada & Servis KM</span>
+      </button>
+      <button onclick="switchTab('laporan')" data-nav="laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+        <span>Laporan & Laba Unit</span>
+      </button>
+    </nav>
+
+    <!-- Backup & Reset Controls Desktop -->
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold px-1">Utilitas Backup Data</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="exportBackupJSON()" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+          <i class="fa-solid fa-download text-emerald-400"></i> Ekspor
+        </button>
+        <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer">
+          <i class="fa-solid fa-upload text-amber-400"></i> Impor
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+      </div>
+      <button onclick="openResetConfirmModal()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-rose-950/60 hover:text-rose-300 text-[11px] text-slate-400 transition">
+        <i class="fa-solid fa-rotate-left"></i> Reset Data Contoh
+      </button>
+    </div>
+  </aside>
+
+  <!-- HEADER MOBILE & TOP UTILITY BAR -->
+  <header class="md:hidden sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold">
+        <i class="fa-solid fa-car-side"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">Lintas Mesir Rental</h1>
+        <p class="text-[11px] text-slate-400" id="mobile-header-subtitle">Dashboard & Kalender</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="exportBackupJSON()" title="Ekspor Backup (.json)" class="p-2.5 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700 text-xs">
+        <i class="fa-solid fa-download"></i>
+      </button>
+      <label title="Impor Backup (.json)" class="p-2.5 rounded-xl bg-slate-800 text-amber-400 hover:bg-slate-700 text-xs cursor-pointer">
+        <i class="fa-solid fa-upload"></i>
+        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+      </label>
+      <button onclick="openResetConfirmModal()" title="Reset Data Contoh" class="p-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-rose-900 text-xs">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 md:pl-64 min-w-0">
+    <!-- Top Desktop Utility Strip -->
+    <div class="hidden md:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-3">
+      <div class="flex items-center gap-3 text-xs text-slate-500">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Penyimpanan Otomatis Aktif</span>
+        </span>
+        <span class="text-slate-300">|</span>
+        <span class="font-semibold text-slate-700">Paket Half Day (8j) & Full Day (16j) • Driver: 125 EGP/j • Driver+Guide: 150 EGP/j</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-download text-emerald-600"></i> Ekspor Backup (.json)
+        </button>
+        <label class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-upload text-amber-600"></i> Impor Backup (.json)
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+        <button onclick="openResetConfirmModal()" class="px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate-left"></i> Reset Data Contoh
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: DASHBOARD RINGKAS & KALENDER KETERSEDIAAN          -->
+      <!-- ========================================================= -->
+      <section id="tab-dashboard" class="tab-section space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard & Jadwal Unit</h2>
+          <button onclick="openNewBookingForm()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Booking Baru
+          </button>
+        </div>
+
+        <!-- 4 Kartu Ringkasan KPI Ringkas -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="dashboard-kpi-cards">
+          <!-- Diisi via JavaScript -->
+        </div>
+
+        <!-- Kalender Ketersediaan Unit -->
+        <div id="calendar-card-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-3.5 sm:p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-emerald-600"></i>
+              <h3 class="font-bold text-sm text-slate-900" id="calendar-title-text">Jadwal Unit (7 Hari)</h3>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <button onclick="setCalendarViewMode('7d')" id="cal-mode-7d" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white transition">7 Hari</button>
+                <button onclick="setCalendarViewMode('month')" id="cal-mode-month" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:bg-white transition">Full Bulan</button>
+              </div>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <button onclick="shiftCalendarPeriod(-1)" class="px-2 py-1 rounded-md text-xs text-slate-700 hover:bg-white transition"><i class="fa-solid fa-chevron-left"></i></button>
+                <button onclick="resetCalendarToday()" class="px-2.5 py-1 rounded-md text-xs font-bold text-emerald-700 bg-white shadow-sm transition">Hari Ini</button>
+                <button onclick="shiftCalendarPeriod(1)" class="px-2 py-1 rounded-md text-xs text-slate-700 hover:bg-white transition"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <input type="date" id="calendar-start-date" onchange="setCalendarDate(this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none" />
+              <button onclick="toggleCalendarFullscreen()" id="btn-cal-fullscreen" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-expand"></i> <span>Full</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse min-w-[820px]" id="availability-calendar-table">
+              <!-- Diisi via JavaScript -->
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: MANAJEMEN TRANSAKSI SEWA & VALIDASI ANTI-BENTROK   -->
+      <!-- ========================================================= -->
+      <section id="tab-transaksi" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Manajemen Transaksi Sewa</h2>
+            <p class="text-sm text-slate-500">Hitung otomatis Half Day (8 Jam) & Full Day (16 Jam), overtime per jam, dan jasa sopir 125 EGP/jam.</p>
+          </div>
+          <button onclick="openNewBookingForm()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Tambah Booking Baru
+          </button>
+        </div>
+
+        <!-- FORM TAMBAH / EDIT BOOKING (ANTI-BENTROK REAL-TIME) -->
+        <div id="booking-form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+              <h3 class="font-bold text-base" id="booking-form-title">Input Booking Sewa Baru (Half Day 8j / Full Day 16j)</h3>
+            </div>
+            <button onclick="closeBookingForm()" class="text-slate-400 hover:text-white text-sm">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <form id="booking-form" onsubmit="submitBookingForm(event)" class="p-5 space-y-5">
+            <input type="hidden" id="bk-edit-id" />
+
+            <!-- Baris 1: Waktu Ambil, Waktu Kembali, Paket Tujuan/Durasi & Layanan -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. Waktu Ambil Unit *</label>
+                <input type="datetime-local" id="bk-waktu-ambil" required onchange="recalculateBooking()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. Waktu Kembali Unit *</label>
+                <input type="datetime-local" id="bk-waktu-kembali" required onchange="recalculateBooking()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Paket Durasi / Tujuan *</label>
+                <select id="bk-paket-mode" onchange="recalculateBooking()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="AUTO">Kairo Dalam Kota (Otomatis 8j / 16j)</option>
+                  <option value="HALF_DAY">Kairo: Half Day (8 Jam) + OT</option>
+                  <option value="FULL_DAY">Kairo: Full Day (16 Jam) + OT</option>
+                  <option value="TRIP_GIZA">Kairo, Giza, Saqqara (Full Day)</option>
+                  <option value="TRIP_FAYYOUM">Fayyoum / Ain Sokhna / Tanta (Full Day)</option>
+                  <option value="TRIP_ALEX">Alexandria / Damietta / Port Said (Full Day)</option>
+                  <option value="TRIP_HURGHADA_2D">Hurghada, Sinai (2D 1N)</option>
+                  <option value="TRIP_HURGHADA_3D">Hurghada, Sinai (3D 2N)</option>
+                  <option value="TRIP_DAHAB_2D">Sinai, Dahab, Sharm (2D 1N)</option>
+                  <option value="TRIP_DAHAB_3D">Sinai, Dahab, Sharm (3D 2N)</option>
+                  <option value="TRIP_MATRUH">Matruh, Siwa (3D 2N)</option>
+                  <option value="TRIP_LUXOR">Luxor, Aswan (3D 2N)</option>
+                  <option value="TRIP_ABUSIMBEL">(+) Abu Simbel (3D 2N)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">4. Pilihan Layanan *</label>
+                <select id="bk-jenis-layanan" onchange="handleLayananChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="Lepas Kunci">Tanpa Sopir (Lepas Kunci)</option>
+                  <option value="Dengan Sopir">Dengan Sopir (125 EGP/jam)</option>
+                  <option value="Sopir + Guide">Sopir + Guide (150 EGP/jam)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dropdown Sopir (Muncul Otomatis jika Dengan Sopir) -->
+            <div id="bk-sopir-wrapper" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
+                <label class="block text-xs font-semibold text-slate-700">Pilih Sopir Aktif Bertugas (Driver: 125 EGP/jam • Driver + Guide: 150 EGP/jam) *</label>
+                <button type="button" onclick="switchTab('penyewa')" class="text-xs font-semibold text-emerald-600 hover:underline">+ Kelola Daftar Sopir</button>
+              </div>
+              <select id="bk-id-sopir" class="w-full md:w-1/2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <!-- Diisi via JS -->
+              </select>
+            </div>
+
+            <!-- Baris 2: Pilihan Unit Mobil dengan Pengecekan Bentrok Real-Time -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-semibold text-slate-700">5. Pilih Unit Armada (Pengecekan Bentrok Otomatis) *</label>
+                <span class="text-[11px] text-slate-500">Unit bertanda <strong class="text-rose-600">BENTROK JADWAL</strong> terkunci otomatis</span>
+              </div>
+              <div id="bk-unit-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+              <input type="hidden" id="bk-selected-unit" required />
+            </div>
+
+            <!-- Baris 3: Data Penyewa + Status Transaksi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">6. Pilih Penyewa *</label>
+                  <button type="button" onclick="openQuickCustomerModal()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">
+                    <i class="fa-solid fa-user-plus"></i> + Penyewa Baru Cepat
+                  </button>
+                </div>
+                <select id="bk-id-penyewa" required onchange="checkCustomerBlacklist()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <!-- Diisi via JS -->
+                </select>
+                <div id="bk-blacklist-warning" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-semibold">
+                  <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> PERINGATAN: Penyewa ini berstatus <strong>BLACKLIST</strong>!
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Operasional / Pembayaran</label>
+                <select id="bk-manual-status" onchange="recalculateBooking()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="AUTO">Otomatis (Sesuai Nominal DP/Lunas)</option>
+                  <option value="Selesai">Selesai (Unit Sudah Kembali)</option>
+                  <option value="Batal">Batal (Jadwal Dibebaskan)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Rute / Tujuan (Opsional)</label>
+                <input type="text" id="bk-catatan" placeholder="Contoh: Dalam Kairo / Giza / Bandara CAI..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Baris 4: Kalkulasi Otomatis Paket, Biaya Unit, Jasa Sopir, Total, DP, Sisa -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
+              <div>
+                <p class="text-xs text-slate-400">Paket & Durasi</p>
+                <p class="text-base font-bold text-white mt-0.5" id="bk-display-durasi">Half Day (8 Jam)</p>
+                <p class="text-[11px] text-slate-400 mt-0.5" id="bk-display-tarif">0 jam terhitung</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">Rincian Unit & Sopir</p>
+                <p class="text-sm font-bold text-slate-100 mt-0.5" id="bk-display-rincian">Unit: 0 EGP</p>
+                <p class="text-[11px] text-emerald-400 mt-0.5" id="bk-display-sopir-fee">Tanpa Sopir (0 EGP)</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">Total Biaya Sewa</p>
+                <p class="text-xl font-bold text-emerald-400 mt-0.5" id="bk-display-total">0 EGP</p>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Nominal DP / Bayar (EGP)</label>
+                <input type="number" id="bk-nominal-dp" min="0" step="50" value="0" oninput="recalculateBooking()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">Sisa Tagihan & Status</p>
+                <p class="text-lg font-bold text-amber-400 mt-0.5" id="bk-display-sisa">0 EGP</p>
+                <span id="bk-display-status" class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300">Belum Bayar</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-end gap-3">
+              <button type="button" onclick="closeBookingForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                Tutup Form
+              </button>
+              <button type="submit" id="btn-submit-booking" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle"></i> Simpan Transaksi Sewa
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filter & Daftar Transaksi -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-tx-status" onchange="renderTransactionsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-700 focus:outline-none">
+                <option value="ALL">Semua Status</option>
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="DP Masuk">DP Masuk</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Batal">Batal</option>
+              </select>
+              <select id="filter-tx-unit" onchange="renderTransactionsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-700 focus:outline-none">
+                <option value="ALL">Semua Unit Mobil</option>
+              </select>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="filter-tx-search" oninput="renderTransactionsList()" placeholder="Cari kode booking / penyewa..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div id="transactions-list-container" class="divide-y divide-slate-200">
+            <!-- Diisi via JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: DATABASE PENYEWA (PASPOR/KTP & SIM) & SOPIR        -->
+      <!-- ========================================================= -->
+      <section id="tab-penyewa" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Database Penyewa (Paspor/KTP & SIM) & Sopir</h2>
+            <p class="text-sm text-slate-500">Verifikasi identitas pelanggan, arsip foto dokumen terkompresi, dan kelola sopir Kairo (125 EGP/jam).</p>
+          </div>
+          <button onclick="openQuickCustomerModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+            <i class="fa-solid fa-user-plus"></i> Tambah Penyewa Baru
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Kolom Kiri (2/3): Daftar Penyewa -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="search-customer-input" oninput="renderCustomersAndDrivers()" placeholder="Cari nama lengkap, Paspor/NIK, nomor SIM, atau WhatsApp..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div id="customers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Diisi via JavaScript -->
+            </div>
+          </div>
+
+          <!-- Kolom Kanan (1/3): Daftar Sopir -->
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-user-tie text-slate-700"></i> Manajemen Sopir Kairo
+                </h3>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">125 / 150 EGP/j</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-3">Tarif Driver Murni 125 EGP/jam (1.000 Half / 2.000 Full) & Driver+Guide 150 EGP/jam (1.200 Half / 2.400 Full), plus tunjangan jarak luar kota.</p>
+
+              <!-- Form Tambah Sopir -->
+              <form onsubmit="addDriver(event)" class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <p class="text-xs font-bold text-slate-700">Tambah Sopir Baru</p>
+                <input type="text" id="new-driver-name" required placeholder="Nama Sopir (mis. Mas Fajar)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white outline-none" />
+                <div class="flex gap-2">
+                  <input type="text" id="new-driver-wa" required placeholder="No. WA (+201...)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white outline-none" />
+                  <button type="submit" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Tambah</button>
+                </div>
+              </form>
+
+              <div id="drivers-list" class="space-y-2.5">
+                <!-- Diisi via JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: MASTER ARMADA & SERVIS KM                          -->
+      <!-- ========================================================= -->
+      <section id="tab-armada" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Master Armada & Kontrol Servis KM</h2>
+            <p class="text-sm text-slate-500">Kelola tarif Half Day (8 Jam), Full Day (16 Jam), overtime/jam, odometer KM, dan jadwal servis.</p>
+          </div>
+          <button onclick="openAddUnitModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+            <i class="fa-solid fa-car"></i> Tambah Unit Mobil
+          </button>
+        </div>
+
+        <div id="fleet-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Diisi via JavaScript -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: LAPORAN KEUANGAN, SERVIS & LABA PER UNIT           -->
+      <!-- ========================================================= -->
+      <section id="tab-laporan" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Laporan Keuangan, Servis & Laba per Unit</h2>
+            <p class="text-sm text-slate-500">Ringkasan KPI dalam EGP, grafik perbandingan Pemasukan vs Pengeluaran vs Laba Bersih per unit, dan buku kas.</p>
+          </div>
+        </div>
+
+        <!-- Filter Bulan & Unit -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-end gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan Laporan</label>
+            <input type="month" id="report-month-filter" onchange="renderFinanceReport()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Unit Armada</label>
+            <select id="report-unit-filter" onchange="renderFinanceReport()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 bg-white">
+              <option value="ALL">Semua Unit Armada</option>
+            </select>
+          </div>
+          <button onclick="showAllMonthsReport()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+            Tampilkan Semua Bulan
+          </button>
+        </div>
+
+        <!-- 4 Kartu KPI Keuangan -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="report-kpi-cards">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Grafik Batang Perbandingan 3 Metrik per Unit -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="font-bold text-slate-900">Grafik Perbandingan Pemasukan, Pengeluaran & Laba Bersih per Unit</h3>
+              <p class="text-xs text-slate-500">Performa finansial masing-masing unit armada pada periode terpilih.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span> Pemasukan</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500"></span> Pengeluaran</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-600"></span> Laba Bersih</span>
+            </div>
+          </div>
+          <div id="unit-comparison-chart" class="space-y-6">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Tabel Rincian Laba Bersih per Unit -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="font-bold text-slate-900">Tabel Rincian Laba Bersih per Unit</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4 font-semibold">Unit Armada</th>
+                  <th class="py-3 px-4 font-semibold text-right">Total Pemasukan</th>
+                  <th class="py-3 px-4 font-semibold text-right">Ganti Oli / Servis</th>
+                  <th class="py-3 px-4 font-semibold text-right">Pengeluaran Lain</th>
+                  <th class="py-3 px-4 font-semibold text-right">Laba Bersih Unit</th>
+                </tr>
+              </thead>
+              <tbody id="unit-profit-tbody" class="divide-y divide-slate-200 text-sm">
+                <!-- Diisi via JS -->
+              </tbody>
+              <tfoot id="unit-profit-tfoot" class="bg-slate-900 text-white font-bold text-sm">
+                <!-- Diisi via JS -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Buku Kas & Form Catat Transaksi Kas -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Form Catat Kas Masuk / Keluar -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="font-bold text-slate-900 mb-1">Catat Transaksi Buku Kas</h3>
+            <p class="text-xs text-slate-500 mb-4">Input biaya operasional, servis, BBM, fee sopir, atau pemasukan tambahan (EGP).</p>
+            <form onsubmit="submitExpenseForm(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                <input type="date" id="exp-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Terkait</label>
+                <select id="exp-unit" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <!-- Diisi via JS -->
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Arus</label>
+                  <select id="exp-arus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                    <option value="Keluar">Pengeluaran (-)</option>
+                    <option value="Masuk">Pemasukan (+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                  <select id="exp-kategori" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                    <option value="Ganti Oli/Servis">Ganti Oli/Servis</option>
+                    <option value="BBM">BBM</option>
+                    <option value="Pajak/Asuransi">Pajak/Asuransi</option>
+                    <option value="Fee Sopir">Fee Sopir</option>
+                    <option value="Pemasukan Sewa">Pemasukan Sewa</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (EGP)</label>
+                <input type="number" id="exp-nominal" min="10" step="10" required placeholder="Contoh: 500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+                <input type="text" id="exp-keterangan" required placeholder="Contoh: Isi BBM / Cuci mobil / Fee sopir" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition">
+                <i class="fa-solid fa-plus-circle"></i> Simpan ke Buku Kas
+              </button>
+            </form>
+          </div>
+
+          <!-- Riwayat Buku Kas Masuk / Keluar -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Buku Kas Masuk & Keluar</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[560px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                    <th class="py-3 px-4">Tanggal</th>
+                    <th class="py-3 px-4">Unit</th>
+                    <th class="py-3 px-4">Kategori</th>
+                    <th class="py-3 px-4">Keterangan</th>
+                    <th class="py-3 px-4 text-right">Nominal</th>
+                  </tr>
+                </thead>
+                <tbody id="cashflow-history-tbody" class="divide-y divide-slate-200 text-xs">
+                  <!-- Diisi via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (MOBILE) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center py-1.5 px-1 shadow-lg">
+    <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-emerald-600 font-semibold text-[10px] flex-1">
+      <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
+      <span>Kalender</span>
+    </button>
+    <button onclick="switchTab('transaksi')" data-nav="transaksi" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[10px] flex-1">
+      <i class="fa-solid fa-file-invoice-dollar text-base mb-0.5"></i>
+      <span>Booking</span>
+    </button>
+    <button onclick="switchTab('penyewa')" data-nav="penyewa" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[10px] flex-1">
+      <i class="fa-solid fa-id-card text-base mb-0.5"></i>
+      <span>Penyewa</span>
+    </button>
+    <button onclick="switchTab('armada')" data-nav="armada" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[10px] flex-1">
+      <i class="fa-solid fa-wrench text-base mb-0.5"></i>
+      <span>Armada</span>
+    </button>
+    <button onclick="switchTab('laporan')" data-nav="laporan" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[10px] flex-1">
+      <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+      <span>Laporan</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: PEMBAYARAN ONLINE (QR & INSTAPAY / TRANSFER)     -->
+  <!-- ========================================================= -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-qrcode text-emerald-400"></i>
+          <h3 class="font-bold text-sm">Tagihan Pembayaran (EGP / Transfer / QR)</h3>
+        </div>
+        <button onclick="closeModal('payment-modal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex justify-between items-center">
+          <div>
+            <p class="text-xs text-slate-500">Kode Booking: <strong id="pay-booking-id" class="text-slate-800">BK-001</strong></p>
+            <p class="text-xs text-slate-600 mt-0.5" id="pay-customer-unit">Budi Santoso • Nissan Sunny</p>
+          </div>
+          <span id="pay-current-status" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800">DP Masuk</span>
+        </div>
+
+        <!-- Pilih Nominal Tagihan -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilihan Nominal Pembayaran</label>
+          <select id="pay-type-select" onchange="updatePaymentQR()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <!-- Diisi dinamis -->
+          </select>
+        </div>
+
+        <!-- Tampilan QR Tagihan -->
+        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center bg-white">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] tracking-wider">LINTAS MESIR</span>
+            <span class="text-xs font-bold text-slate-700">Payment Reference QR</span>
+          </div>
+          <canvas id="qris-canvas" class="mx-auto my-2 rounded-lg border border-slate-100"></canvas>
+          <p class="text-xs text-slate-500">Total Nominal Tagihan:</p>
+          <p class="text-2xl font-extrabold text-slate-900" id="pay-amount-display">0 EGP</p>
+          <p class="text-[11px] text-slate-400 mt-1">Pembayaran Tunai EGP, InstaPay Mesir, atau Transfer Bank / QRIS IDR</p>
+        </div>
+
+        <!-- Nomor Referensi & Salin Pesan Tagihan WhatsApp -->
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nomor Referensi / Rekening Pembayaran</label>
+            <div class="flex items-center gap-2">
+              <input type="text" id="pay-va-number" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800" />
+              <button onclick="copyInputText('pay-va-number', 'Nomor Referensi')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">
+                <i class="fa-regular fa-copy"></i> Salin
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pesan Tagihan WhatsApp Siap Kirim</label>
+            <textarea id="pay-wa-message" readonly rows="4" class="w-full p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-700 leading-relaxed"></textarea>
+            <button onclick="copyInputText('pay-wa-message', 'Pesan tagihan WhatsApp')" class="mt-1.5 w-full py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Salin Pesan Tagihan WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- Tombol Konfirmasi Pembayaran Diterima & Aksi Cepat Booking -->
+        <div class="pt-2 border-t border-slate-200 space-y-2.5">
+          <button onclick="simulateIncomingPayment()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-double"></i> Konfirmasi Pembayaran Diterima
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="editFromPaymentModal()" class="py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button onclick="cancelFromPaymentModal()" class="py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold flex items-center justify-center gap-1">
+              <i class="fa-solid fa-ban"></i> Cancel
+            </button>
+            <button onclick="deleteFromPaymentModal()" class="py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </div>
+          <p class="text-[11px] text-center text-slate-400">Otomatis memperbarui status DP/Lunas & mencatat pemasukan ke tab Laporan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: CETAK INVOICE & SURAT PERJANJIAN (A4 PRINTABLE)  -->
+  <!-- ========================================================= -->
+  <div id="print-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-start justify-center p-2 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-100 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto">
+      <div id="print-modal-header" class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2">
+          <button onclick="switchDocumentType('invoice')" id="btn-doc-invoice" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">
+            <i class="fa-solid fa-receipt"></i> (a) Invoice / Kwitansi Sewa
+          </button>
+          <button onclick="switchDocumentType('contract')" id="btn-doc-contract" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-file-signature"></i> (b) Surat Perjanjian Sewa
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button onclick="closeModal('print-modal')" class="p-1.5 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 sm:p-6 overflow-x-auto">
+        <div id="printable-document" class="bg-white text-slate-900 mx-auto max-w-[210mm] p-6 sm:p-10 shadow-md border border-slate-200 rounded-sm relative">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: TAMBAH / EDIT PENYEWA (PASPOR/KTP & SIM)         -->
+  <!-- ========================================================= -->
+  <div id="customer-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="customer-modal-title">Tambah Data Penyewa Baru</h3>
+        <button onclick="closeModal('customer-modal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="saveCustomerForm(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="cust-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+            <input type="text" id="cust-nama" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp *</label>
+            <input type="text" id="cust-wa" required placeholder="+201123456789 / 0812..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Paspor / NIK KTP (Opsional)</label>
+            <input type="text" id="cust-nik" maxlength="20" placeholder="X1234567 / 3275..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. SIM A / SIM Internasional (Opsional)</label>
+            <input type="text" id="cust-sim" placeholder="9104-1234-000123" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Domisili (Kairo / Indonesia) *</label>
+          <textarea id="cust-alamat" required rows="2" placeholder="Nasr City, Cairo / Alamat lengkap..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Paspor / KTP (Kompres Otomatis)</label>
+            <input type="file" accept="image/*" onchange="handleDocumentImageUpload(event, 'ktp')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
+            <img id="preview-ktp" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-slate-200" alt="Pratinjau Paspor/KTP" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto SIM (Kompres Otomatis)</label>
+            <input type="file" accept="image/*" onchange="handleDocumentImageUpload(event, 'sim')" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
+            <img id="preview-sim" class="hidden mt-2 h-24 w-full object-cover rounded-lg border border-slate-200" alt="Pratinjau SIM" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pelanggan</label>
+          <select id="cust-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="Aman">Aman</option>
+            <option value="Blacklist">Blacklist</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('customer-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Data Penyewa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: CATAT SERVIS / GANTI OLI                         -->
+  <!-- ========================================================= -->
+  <div id="service-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="service-modal-title">Catat Servis / Ganti Oli</h3>
+        <button onclick="closeModal('service-modal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="submitServiceRecord(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="srv-unit-id" />
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          Mencatat servis akan memperbarui KM saat ini, menaikkan <strong>Target Servis +5.000 km</strong> secara otomatis, dan mencatat biaya servis ke Buku Kas (EGP).
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Saat Servis *</label>
+            <input type="number" id="srv-km-now" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Biaya Servis / Oli (EGP) *</label>
+            <input type="number" id="srv-cost" min="0" step="50" required value="900" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Servis *</label>
+          <input type="text" id="srv-notes" required value="Ganti Oli Mesin, Filter Oli & Cek Berkala" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('service-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Servis (+5.000 KM)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: UPDATE ODOMETER KM & EDIT DATA UNIT ARMADA       -->
+  <!-- ========================================================= -->
+  <div id="edit-unit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="edit-unit-modal-title">Update Odometer KM & Tarif Unit</h3>
+        <button onclick="closeModal('edit-unit-modal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="submitEditUnit(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="edit-unit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Mobil *</label>
+            <input type="text" id="edit-unit-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Plat Nomor *</label>
+            <input type="text" id="edit-unit-plate" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Saat Ini *</label>
+            <input type="number" id="edit-unit-km" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-emerald-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Servis (KM) *</label>
+            <input type="number" id="edit-unit-target" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Half Day 8j (EGP) *</label>
+            <input type="number" id="edit-unit-half" step="50" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Full Day 16j (EGP) *</label>
+            <input type="number" id="edit-unit-full" step="50" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Overtime/Jam *</label>
+            <input type="number" id="edit-unit-ot" step="25" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('edit-unit-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Simpan Perubahan Unit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: TAMBAH UNIT ARMADA BARU                          -->
+  <!-- ========================================================= -->
+  <div id="add-unit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Tambah Unit Mobil Baru</h3>
+        <button onclick="closeModal('add-unit-modal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="submitAddUnit(event)" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Tipe Mobil *</label>
+            <input type="text" id="new-unit-name" required placeholder="Hyundai Accent" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Plat Nomor *</label>
+            <input type="text" id="new-unit-plate" required placeholder="CAI 4512" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Half Day 8j (EGP) *</label>
+            <input type="number" id="new-unit-half" required step="50" value="1200" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Full Day 16j (EGP) *</label>
+            <input type="number" id="new-unit-full" required step="50" value="2000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Overtime/Jam *</label>
+            <input type="number" id="new-unit-ot" required step="25" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Saat Ini *</label>
+            <input type="number" id="new-unit-km" required value="15000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Servis (KM) *</label>
+            <input type="number" id="new-unit-target" required value="20000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('add-unit-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Unit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: KONFIRMASI RESET DATA CONTOH                     -->
+  <!-- ========================================================= -->
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Reset Data Contoh?</h3>
+          <p class="text-xs text-slate-500">Semua data akan dikembalikan ke data awal Lintas Mesir (EGP).</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('reset-confirm-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+        <button onclick="executeResetDemoData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: KONFIRMASI HAPUS / CANCEL BOOKING                -->
+  <!-- ========================================================= -->
+  <div id="delete-booking-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <input type="hidden" id="del-booking-id" />
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Hapus Transaksi Booking?</h3>
+          <p class="text-xs text-slate-500 mt-0.5" id="del-booking-desc">Transaksi akan dihapus permanen dan jadwal unit dibebaskan.</p>
+        </div>
+      </div>
+      <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 cursor-pointer">
+        <input type="checkbox" id="del-booking-remove-cashflow" checked class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+        <span>Hapus juga catatan pemasukan kas untuk booking ini</span>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('delete-booking-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+        <button onclick="executeDeleteBooking()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC                                          -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'lintas_mesir_rental_jan2027';
+    const DRIVER_RATE_PER_HOUR = 125; // Driver Murni: 125 EGP/jam
+    const DRIVER_GUIDE_RATE_PER_HOUR = 150; // Driver + Guide: 150 EGP/jam
+
+    function getRelativeDateStr(daysOffset, hour = 8, minute = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      d.setHours(hour, minute, 0, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getRelativeDateOnly(daysOffset) {
+      return getRelativeDateStr(daysOffset).split('T')[0];
+    }
+
+    function getCurrentMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    // Data Bawaan Lintas Mesir (Tarif EGP: Half Day 8 Jam & Full Day 16 Jam, dibulatkan ke atas)
+    function createInitialDemoData() {
+      return {
+        armada: [
+          {
+            id: 'UNIT-01',
+            nama: 'Nissan Sunny (5 Kursi)',
+            plat: 'CAI 1428',
+            tarifHalfDay: 1200,
+            tarifFullDay: 2000,
+            tarifOvertime: 125,
+            kmSaatIni: 44650,
+            kmTargetServis: 45000
+          },
+          {
+            id: 'UNIT-02',
+            nama: 'Suzuki Ertiga (7 Kursi)',
+            plat: 'CAI 2891',
+            tarifHalfDay: 1450,
+            tarifFullDay: 2400,
+            tarifOvertime: 150,
+            kmSaatIni: 31200,
+            kmTargetServis: 35000
+          },
+          {
+            id: 'UNIT-03',
+            nama: 'Mitsubishi Xpander (7 Kursi)',
+            plat: 'CAI 1905',
+            tarifHalfDay: 1800,
+            tarifFullDay: 2700,
+            tarifOvertime: 175,
+            kmSaatIni: 22800,
+            kmTargetServis: 25000
+          }
+        ],
+        sopir: [
+          { id: 'DRV-01', nama: 'Pak Hendra', wa: '+201122334455', status: 'Aktif' },
+          { id: 'DRV-02', nama: 'Pak Agus', wa: '+201099887766', status: 'Aktif' }
+        ],
+        penyewa: [
+          {
+            id: 'CUST-01',
+            nama: 'Budi Santoso',
+            wa: '+201144556677',
+            nik: 'A8920145',
+            sim: '8908-1245-000912',
+            alamat: 'Nasr City, District 7, Cairo',
+            status: 'Aman',
+            fotoKtp: '',
+            fotoSim: ''
+          },
+          {
+            id: 'CUST-02',
+            nama: 'Siti Rahmawati',
+            wa: '+6285611223344',
+            nik: 'C4410982',
+            sim: '9203-8871-000431',
+            alamat: 'Maadi, Cairo (Tamu Wisata)',
+            status: 'Aman',
+            fotoKtp: '',
+            fotoSim: ''
+          },
+          {
+            id: 'CUST-03',
+            nama: 'Dimas Pratama',
+            wa: '+201055443322',
+            nik: 'B7731094',
+            sim: '9511-3321-000778',
+            alamat: 'Darrasah, Al-Azhar, Cairo',
+            status: 'Aman',
+            fotoKtp: '',
+            fotoSim: ''
+          }
+        ],
+        transaksi: [
+          {
+            id: 'BK-2026-001',
+            idUnit: 'UNIT-01',
+            idPenyewa: 'CUST-01',
+            jenisLayanan: 'Lepas Kunci',
+            paketMode: 'AUTO',
+            paketLabel: 'Half Day (8 Jam)',
+            idSopir: '',
+            waktuAmbil: getRelativeDateStr(0, 8, 0),
+            waktuKembali: getRelativeDateStr(0, 16, 0),
+            durasiJam: 8,
+            biayaUnit: 1200,
+            biayaSopir: 0,
+            totalBiaya: 1200,
+            nominalDp: 1200,
+            sisaTagihan: 0,
+            status: 'Lunas',
+            catatan: 'Pemakaian dalam Kairo (Half Day 8 Jam)'
+          },
+          {
+            id: 'BK-2026-002',
+            idUnit: 'UNIT-02',
+            idPenyewa: 'CUST-02',
+            jenisLayanan: 'Dengan Sopir',
+            paketMode: 'AUTO',
+            paketLabel: 'Full Day (16 Jam)',
+            idSopir: 'DRV-01',
+            waktuAmbil: getRelativeDateStr(1, 7, 0),
+            waktuKembali: getRelativeDateStr(1, 23, 0),
+            durasiJam: 16,
+            biayaUnit: 2400,
+            biayaSopir: 2000,
+            totalBiaya: 4400,
+            nominalDp: 1500,
+            sisaTagihan: 2900,
+            status: 'DP Masuk',
+            catatan: 'City tour Kairo - Giza - Saqqara'
+          },
+          {
+            id: 'BK-2026-003',
+            idUnit: 'UNIT-03',
+            idPenyewa: 'CUST-03',
+            jenisLayanan: 'Lepas Kunci',
+            paketMode: 'AUTO',
+            paketLabel: 'Full Day (16 Jam)',
+            idSopir: '',
+            waktuAmbil: getRelativeDateStr(2, 8, 0),
+            waktuKembali: getRelativeDateStr(2, 23, 0),
+            durasiJam: 15,
+            biayaUnit: 2700,
+            biayaSopir: 0,
+            totalBiaya: 2700,
+            nominalDp: 0,
+            sisaTagihan: 2700,
+            status: 'Belum Bayar',
+            catatan: 'Ambil unit di pool Nasr City'
+          }
+        ],
+        keuangan: [
+          {
+            id: 'FIN-001',
+            tanggal: getRelativeDateOnly(0),
+            idUnit: 'UNIT-01',
+            kategori: 'Pemasukan Sewa',
+            jenisArus: 'Masuk',
+            nominal: 1200,
+            keterangan: 'Pelunasan Half Day BK-2026-001 (Budi Santoso)'
+          },
+          {
+            id: 'FIN-002',
+            tanggal: getRelativeDateOnly(0),
+            idUnit: 'UNIT-02',
+            kategori: 'Pemasukan Sewa',
+            jenisArus: 'Masuk',
+            nominal: 1500,
+            keterangan: 'DP Full Day + Sopir BK-2026-002 (Siti Rahmawati)'
+          },
+          {
+            id: 'FIN-003',
+            tanggal: getRelativeDateOnly(-3),
+            idUnit: 'UNIT-02',
+            kategori: 'Ganti Oli/Servis',
+            jenisArus: 'Keluar',
+            nominal: 850,
+            keterangan: 'Ganti Oli Mesin & Filter Suzuki Ertiga'
+          },
+          {
+            id: 'FIN-004',
+            tanggal: getRelativeDateOnly(-2),
+            idUnit: 'UNIT-01',
+            kategori: 'BBM',
+            jenisArus: 'Keluar',
+            nominal: 300,
+            keterangan: 'Pengisian BBM Operasional Nissan Sunny'
+          },
+          {
+            id: 'FIN-005',
+            tanggal: getRelativeDateOnly(-2),
+            idUnit: 'UNIT-03',
+            kategori: 'Lainnya',
+            jenisArus: 'Keluar',
+            nominal: 150,
+            keterangan: 'Cuci & Vacuum Mitsubishi Xpander'
+          }
+        ]
+      };
+    }
+
+    // State Global
+    let appState = loadAppState();
+    let calendarStartDate = getRelativeDateOnly(-1);
+    let calendarViewMode = '7d'; // '7d' | '14d' | 'month'
+    let isCalendarFullscreen = false;
+    let activePaymentBookingId = null;
+    let activePrintBookingId = null;
+    let activePrintDocType = 'invoice';
+    let tempCustomerPhotos = { ktp: '', sim: '' };
+
+    function loadAppState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('Gagal membaca localStorage:', e);
+      }
+      const initial = createInitialDemoData();
+      saveAppState(initial);
+      return initial;
+    }
+
+    function saveAppState(data = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('Penyimpanan browser penuh. Gunakan Ekspor Backup (.json).', 'warning');
+      }
+    }
+
+    function formatEGP(num) {
+      return Number(num || 0).toLocaleString('id-ID') + ' EGP';
+    }
+
+    function formatDateTimeID(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }) + ' • ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDateShort(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-slate-900 border-emerald-500 text-white',
+        warning: 'bg-amber-900 border-amber-400 text-white',
+        error: 'bg-rose-900 border-rose-500 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        error: 'fa-circle-xmark text-rose-400'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-medium transition-all ${colors[type] || colors.success}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all';
+        }
+      });
+
+      const titles = {
+        dashboard: 'Dashboard & Kalender',
+        transaksi: 'Transaksi & Booking',
+        penyewa: 'Penyewa & Sopir',
+        armada: 'Armada & Servis KM',
+        laporan: 'Laporan & Laba Unit'
+      };
+      document.getElementById('mobile-header-subtitle').textContent = titles[tabName] || '';
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.classList.remove('text-slate-500', 'font-medium');
+          btn.classList.add('text-emerald-600', 'font-semibold');
+        } else {
+          btn.classList.remove('text-emerald-600', 'font-semibold');
+          btn.classList.add('text-slate-500', 'font-medium');
+        }
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'transaksi') {
+        initBookingFormDefaults();
+        renderTransactionsList();
+      }
+      if (tabName === 'penyewa') renderCustomersAndDrivers();
+      if (tabName === 'armada') renderFleetManagement();
+      if (tabName === 'laporan') renderFinanceReport();
+    }
+
+    // =========================================================
+    // KALKULATOR HARGA HALF DAY (8 JAM) & FULL DAY (16 JAM)
+    // =========================================================
+    function calculateRentalPricing(unit, startStr, endStr, paketMode, jenisLayanan) {
+      const start = new Date(startStr);
+      const end = new Date(endStr);
+      const isValidRange = !isNaN(start) && !isNaN(end) && end > start;
+
+      if (!isValidRange || !unit) {
+        return {
+          isValidRange: false,
+          durasiJam: 0,
+          paketLabel: 'Jam Tidak Valid',
+          biayaUnit: 0,
+          biayaSopir: 0,
+          totalBiaya: 0,
+          jamSopir: 0
+        };
+      }
+
+      const exactHours = (end - start) / (1000 * 60 * 60);
+      const durasiJam = Math.max(1, Math.ceil(exactHours));
+
+      const TRIP_RATES = {
+        TRIP_GIZA:        { label: 'Kairo, Giza, Saqqara (Full Day)',      'UNIT-01': 2200,  'UNIT-02': 2500,  'UNIT-03': 2700,  driver: 2000, guide: 2400 },
+        TRIP_FAYYOUM:     { label: 'Fayyoum/Ain Sokhna/Tanta (Full Day)',  'UNIT-01': 2500,  'UNIT-02': 2800,  'UNIT-03': 3000,  driver: 2300, guide: 2700 },
+        TRIP_ALEX:        { label: 'Alexandria/Damietta/Port Said (Full)', 'UNIT-01': 2700,  'UNIT-02': 3000,  'UNIT-03': 3200,  driver: 2500, guide: 2900 },
+        TRIP_HURGHADA_2D: { label: 'Hurghada, Sinai (2D 1N)',              'UNIT-01': 6500,  'UNIT-02': 7500,  'UNIT-03': 8500,  driver: 4500, guide: 5300 },
+        TRIP_HURGHADA_3D: { label: 'Hurghada, Sinai (3D 2N)',              'UNIT-01': 8000,  'UNIT-02': 9000,  'UNIT-03': 10000, driver: 6500, guide: 7700 },
+        TRIP_DAHAB_2D:    { label: 'Sinai, Dahab, Sharm (2D 1N)',          'UNIT-01': 8000,  'UNIT-02': 9000,  'UNIT-03': 10000, driver: 5000, guide: 5800 },
+        TRIP_DAHAB_3D:    { label: 'Sinai, Dahab, Sharm (3D 2N)',          'UNIT-01': 10000, 'UNIT-02': 11000, 'UNIT-03': 12000, driver: 7000, guide: 8200 },
+        TRIP_MATRUH:      { label: 'Matruh, Siwa (3D 2N)',                 'UNIT-01': 11000, 'UNIT-02': 12000, 'UNIT-03': 13000, driver: 7500, guide: 8700 },
+        TRIP_LUXOR:       { label: 'Luxor, Aswan (3D 2N)',                 'UNIT-01': 12500, 'UNIT-02': 13500, 'UNIT-03': 14500, driver: 8000, guide: 9200 },
+        TRIP_ABUSIMBEL:   { label: '(+) Abu Simbel (3D 2N)',               'UNIT-01': 15000, 'UNIT-02': 16000, 'UNIT-03': 17000, driver: 9000, guide: 10200 }
+      };
+
+      let biayaUnit = 0;
+      let paketLabel = '';
+      let jamSopir = durasiJam;
+      let presetDriverFee = null;
+
+      if (TRIP_RATES[paketMode]) {
+        const trip = TRIP_RATES[paketMode];
+        biayaUnit = trip[unit.id] || unit.tarifFullDay;
+        paketLabel = trip.label;
+        if (jenisLayanan === 'Dengan Sopir') presetDriverFee = trip.driver;
+        if (jenisLayanan === 'Sopir + Guide') presetDriverFee = trip.guide;
+      } else if (paketMode === 'HALF_DAY') {
+        if (durasiJam <= 8) {
+          biayaUnit = unit.tarifHalfDay;
+          paketLabel = `Half Day (8 Jam)`;
+          jamSopir = 8;
+        } else {
+          const otHours = durasiJam - 8;
+          biayaUnit = unit.tarifHalfDay + (otHours * unit.tarifOvertime);
+          paketLabel = `Half Day (8j) + OT ${otHours}j`;
+          jamSopir = durasiJam;
+        }
+      } else if (paketMode === 'FULL_DAY') {
+        if (durasiJam <= 16) {
+          biayaUnit = unit.tarifFullDay;
+          paketLabel = `Full Day (16 Jam)`;
+          jamSopir = 16;
+        } else {
+          const otHours = durasiJam - 16;
+          biayaUnit = unit.tarifFullDay + (otHours * unit.tarifOvertime);
+          paketLabel = `Full Day (16j) + OT ${otHours}j`;
+          jamSopir = durasiJam;
+        }
+      } else {
+        // Mode AUTO
+        if (durasiJam <= 8) {
+          biayaUnit = unit.tarifHalfDay;
+          paketLabel = `Half Day (8 Jam)`;
+          jamSopir = 8;
+        } else if (durasiJam <= 16) {
+          biayaUnit = unit.tarifFullDay;
+          paketLabel = `Full Day (16 Jam)`;
+          jamSopir = 16;
+        } else {
+          const fullDays = Math.floor(durasiJam / 24);
+          const remHours = durasiJam % 24;
+          if (fullDays === 0) {
+            // 17 s/d 23 jam -> Full Day + Overtime
+            const otHours = durasiJam - 16;
+            biayaUnit = unit.tarifFullDay + (otHours * unit.tarifOvertime);
+            paketLabel = `Full Day (16j) + OT ${otHours}j`;
+            jamSopir = durasiJam;
+          } else if (remHours === 0) {
+            biayaUnit = fullDays * unit.tarifFullDay;
+            paketLabel = `${fullDays}× Full Day`;
+            jamSopir = fullDays * 16;
+          } else if (remHours <= 8) {
+            biayaUnit = (fullDays * unit.tarifFullDay) + unit.tarifHalfDay;
+            paketLabel = `${fullDays}× Full + 1× Half Day`;
+            jamSopir = (fullDays * 16) + 8;
+          } else {
+            const totalFullDays = fullDays + 1;
+            biayaUnit = totalFullDays * unit.tarifFullDay;
+            paketLabel = `${totalFullDays}× Full Day`;
+            jamSopir = totalFullDays * 16;
+          }
+        }
+      }
+
+      const activeDriverRate = jenisLayanan === 'Sopir + Guide' ? DRIVER_GUIDE_RATE_PER_HOUR : DRIVER_RATE_PER_HOUR;
+      const biayaSopir = (jenisLayanan === 'Dengan Sopir' || jenisLayanan === 'Sopir + Guide')
+        ? (presetDriverFee !== null ? presetDriverFee : (jamSopir * activeDriverRate))
+        : 0;
+      const totalBiaya = biayaUnit + biayaSopir;
+
+      return {
+        isValidRange: true,
+        durasiJam,
+        paketLabel,
+        biayaUnit,
+        biayaSopir,
+        totalBiaya,
+        jamSopir
+      };
+    }
+
+    // =========================================================
+    // 1. DASHBOARD & KALENDER KETERSEDIAAN ANTI-BENTROK
+    // =========================================================
+    function renderDashboard() {
+      const now = new Date();
+      const totalUnits = appState.armada.length;
+
+      const busyUnitIds = new Set(
+        appState.transaksi
+          .filter(t => t.status !== 'Selesai' && t.status !== 'Batal' && new Date(t.waktuAmbil) <= now && new Date(t.waktuKembali) >= now)
+          .map(t => t.idUnit)
+      );
+
+      const availableCount = Math.max(0, totalUnits - busyUnitIds.size);
+
+      const currentMonth = getCurrentMonthStr();
+      const monthlyIncome = appState.keuangan
+        .filter(k => k.jenisArus === 'Masuk' && k.tanggal.startsWith(currentMonth))
+        .reduce((sum, item) => sum + Number(item.nominal), 0);
+
+      const serviceWarnings = appState.armada.filter(u => (u.kmTargetServis - u.kmSaatIni) <= 500);
+
+      document.getElementById('dashboard-kpi-cards').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Tersedia</p>
+            <p class="text-lg font-extrabold text-emerald-600">${availableCount}/${totalUnits} Unit</p>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></span>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Sedang Jalan</p>
+            <p class="text-lg font-extrabold text-slate-900">${busyUnitIds.size} Unit</p>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-key"></i></span>
+        </div>
+
+        <div onclick="switchTab('laporan')" class="cursor-pointer bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between hover:border-blue-300 transition">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-slate-500">Pemasukan Bulan Ini</p>
+            <p class="text-lg font-extrabold text-blue-600 truncate">${formatEGP(monthlyIncome)}</p>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></span>
+        </div>
+
+        <div onclick="switchTab('armada')" class="cursor-pointer bg-white rounded-xl border ${serviceWarnings.length > 0 ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200'} px-4 py-3 shadow-sm flex items-center justify-between hover:border-amber-400 transition">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Servis KM</p>
+            <p class="text-lg font-extrabold ${serviceWarnings.length > 0 ? 'text-amber-600' : 'text-slate-900'}">${serviceWarnings.length > 0 ? serviceWarnings.length + ' Unit' : 'Aman'}</p>
+          </div>
+          <span class="w-8 h-8 rounded-lg ${serviceWarnings.length > 0 ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-500'} flex items-center justify-center text-sm"><i class="fa-solid fa-oil-can"></i></span>
+        </div>
+      `;
+
+      renderAvailabilityCalendar();
+    }
+
+    function setCalendarViewMode(mode) {
+      calendarViewMode = mode;
+      if (mode === 'month') {
+        const d = new Date(calendarStartDate + 'T00:00:00');
+        d.setDate(1);
+        const pad = (n) => String(n).padStart(2, '0');
+        calendarStartDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
+      }
+      renderAvailabilityCalendar();
+    }
+
+    function toggleCalendarFullscreen() {
+      isCalendarFullscreen = !isCalendarFullscreen;
+      const card = document.getElementById('calendar-card-container');
+      const btn = document.getElementById('btn-cal-fullscreen');
+      if (isCalendarFullscreen) {
+        card.className = 'fixed inset-0 z-50 bg-white overflow-auto flex flex-col';
+        btn.innerHTML = '<i class="fa-solid fa-compress"></i> <span>Tutup Layar Penuh</span>';
+        btn.className = 'px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition';
+        if (calendarViewMode === '7d') {
+          setCalendarViewMode('month');
+          return;
+        }
+      } else {
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col';
+        btn.innerHTML = '<i class="fa-solid fa-expand"></i> <span>Full</span>';
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition';
+      }
+      renderAvailabilityCalendar();
+    }
+
+    function shiftCalendarPeriod(dir) {
+      const d = new Date(calendarStartDate + 'T00:00:00');
+      if (calendarViewMode === 'month') {
+        d.setMonth(d.getMonth() + dir);
+        d.setDate(1);
+      } else {
+        const step = calendarViewMode === '14d' ? 14 : 7;
+        d.setDate(d.getDate() + (dir * step));
+      }
+      const pad = (n) => String(n).padStart(2, '0');
+      calendarStartDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      renderAvailabilityCalendar();
+    }
+
+    function resetCalendarToday() {
+      if (calendarViewMode === 'month') {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        calendarStartDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
+      } else {
+        calendarStartDate = getRelativeDateOnly(0);
+      }
+      renderAvailabilityCalendar();
+    }
+
+    function setCalendarDate(val) {
+      if (val) {
+        calendarStartDate = val;
+        renderAvailabilityCalendar();
+      }
+    }
+
+    function renderAvailabilityCalendar() {
+      document.getElementById('calendar-start-date').value = calendarStartDate;
+
+      ['7d', '14d', 'month'].forEach(m => {
+        const btn = document.getElementById(`cal-mode-${m}`);
+        if (btn) {
+          btn.className = m === calendarViewMode
+            ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+            : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition';
+        }
+      });
+
+      const days = [];
+      const baseDate = new Date(calendarStartDate + 'T00:00:00');
+      const pad = (n) => String(n).padStart(2, '0');
+
+      if (calendarViewMode === 'month') {
+        const year = baseDate.getFullYear();
+        const month = baseDate.getMonth();
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        const monthLabel = baseDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        document.getElementById('calendar-title-text').textContent = `Kalender Ketersediaan Anti-Bentrok (Full ${monthLabel})`;
+        for (let day = 1; day <= totalDays; day++) {
+          days.push(`${year}-${pad(month + 1)}-${pad(day)}`);
+        }
+      } else {
+        const count = calendarViewMode === '14d' ? 14 : 7;
+        document.getElementById('calendar-title-text').textContent = `Kalender Ketersediaan Anti-Bentrok (${count} Hari)`;
+        for (let i = 0; i < count; i++) {
+          const d = new Date(baseDate);
+          d.setDate(d.getDate() + i);
+          days.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+        }
+      }
+
+      const todayStr = getRelativeDateOnly(0);
+
+      let thead = `
+        <thead>
+          <tr class="bg-slate-900 text-white text-xs">
+            <th class="py-3 px-4 text-left font-bold w-64 sticky left-0 bg-slate-900 z-10 border-r border-slate-800">Unit Armada & Tarif (EGP)</th>
+            ${days.map(dayStr => {
+              const isToday = dayStr === todayStr;
+              return `
+                <th class="py-2.5 px-2 text-center font-semibold border-r border-slate-800 ${isToday ? 'bg-emerald-900/60 text-emerald-300' : ''}">
+                  <div>${formatDateShort(dayStr)}</div>
+                  ${isToday ? '<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950 text-[9px] font-extrabold">HARI INI</span>' : ''}
+                </th>
+              `;
+            }).join('')}
+          </tr>
+        </thead>
+      `;
+
+      let tbody = '<tbody class="divide-y divide-slate-200 text-xs">';
+      appState.armada.forEach(unit => {
+        const sisaKm = unit.kmTargetServis - unit.kmSaatIni;
+        const needService = sisaKm <= 500;
+
+        tbody += `
+          <tr class="hover:bg-slate-50/60">
+            <td class="p-3.5 sticky left-0 bg-white z-10 border-r border-slate-200 align-top">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-slate-900 text-sm">${unit.nama}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">${unit.plat}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                8j: <strong>${formatEGP(unit.tarifHalfDay)}</strong> • 16j: <strong>${formatEGP(unit.tarifFullDay)}</strong>
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] text-slate-500">KM: ${unit.kmSaatIni.toLocaleString('id-ID')}</span>
+                ${needService
+                  ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">SEGERA SERVIS (Sisa ${sisaKm} KM)</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold text-[10px]">AMAN</span>`}
+              </div>
+            </td>
+        `;
+
+        days.forEach(dayStr => {
+          const dayStart = new Date(dayStr + 'T00:00:00');
+          const dayEnd = new Date(dayStr + 'T23:59:59');
+
+          const dayBookings = appState.transaksi.filter(t => {
+            if (t.idUnit !== unit.id || t.status === 'Batal') return false;
+            const s = new Date(t.waktuAmbil);
+            const e = new Date(t.waktuKembali);
+            return s <= dayEnd && e >= dayStart;
+          });
+
+          if (dayBookings.length === 0) {
+            tbody += `
+              <td class="p-1.5 border-r border-slate-100 align-middle text-center">
+                <button onclick="quickBookUnitDate('${unit.id}', '${dayStr}')" class="w-full py-4 rounded-xl border border-dashed border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-[11px] text-slate-400 hover:text-emerald-700 transition">
+                  + Kosong
+                </button>
+              </td>
+            `;
+          } else {
+            tbody += `<td class="p-1.5 border-r border-slate-100 align-top space-y-1.5">`;
+            dayBookings.forEach(bk => {
+              const cust = appState.penyewa.find(c => c.id === bk.idPenyewa);
+              const bgClass = bk.status === 'Lunas' || bk.status === 'Selesai'
+                ? 'bg-emerald-600 text-white'
+                : bk.status === 'DP Masuk'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-rose-600 text-white';
+              const badgeLayanan = bk.jenisLayanan === 'Sopir + Guide' ? '+GUIDE' : bk.jenisLayanan === 'Dengan Sopir' ? '+SOPIR' : 'LK';
+              const jamAmbil = new Date(bk.waktuAmbil).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+              const jamKembali = new Date(bk.waktuKembali).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+              tbody += `
+                <div onclick="openPaymentModal('${bk.id}')" class="cursor-pointer p-2 rounded-xl shadow-sm ${bgClass} hover:opacity-95 transition text-left">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-[11px] truncate">${cust ? cust.nama : 'Penyewa'}</span>
+                    <span class="px-1 py-0.2 rounded bg-black/20 text-[9px] font-extrabold shrink-0">${badgeLayanan}</span>
+                  </div>
+                  <div class="text-[10px] opacity-90 mt-0.5">${jamAmbil} - ${jamKembali}</div>
+                  <div class="text-[9px] font-extrabold mt-0.5 uppercase tracking-wide opacity-95">${bk.paketLabel || ''} • ${bk.status}</div>
+                </div>
+              `;
+            });
+            tbody += `</td>`;
+          }
+        });
+
+        tbody += `</tr>`;
+      });
+      tbody += '</tbody>';
+
+      document.getElementById('availability-calendar-table').innerHTML = thead + tbody;
+    }
+
+    function quickBookUnitDate(unitId, dateStr) {
+      openNewBookingForm();
+      document.getElementById('bk-waktu-ambil').value = `${dateStr}T08:00`;
+      document.getElementById('bk-waktu-kembali').value = `${dateStr}T16:00`; // Default Half Day 8 Jam
+      recalculateBooking(unitId);
+    }
+
+    function renderDashboardLists() {
+      const activeTxs = appState.transaksi.filter(t => t.status !== 'Selesai' && t.status !== 'Batal').slice(0, 4);
+      const upcomingContainer = document.getElementById('dashboard-upcoming-list');
+      if (activeTxs.length === 0) {
+        upcomingContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Belum ada jadwal sewa aktif.</p>`;
+      } else {
+        upcomingContainer.innerHTML = activeTxs.map(t => {
+          const unit = appState.armada.find(u => u.id === t.idUnit);
+          const cust = appState.penyewa.find(c => c.id === t.idPenyewa);
+          const badgeColor = getStatusBadgeClass(t.status);
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-xs text-slate-900">${unit ? unit.nama : t.idUnit}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeColor}">${t.status}</span>
+                  <span class="text-[11px] text-slate-500 font-medium">${t.paketLabel || ''} • ${t.jenisLayanan}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Penyewa: <strong>${cust ? cust.nama : '-'}</strong> • Ambil: ${formatDateTimeID(t.waktuAmbil)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openPaymentModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Bayar / Tagihan</button>
+                <button onclick="openPrintModal('${t.id}', 'invoice')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Dokumen</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('dashboard-service-alerts').innerHTML = appState.armada.map(u => {
+        const sisa = u.kmTargetServis - u.kmSaatIni;
+        const isWarning = sisa <= 500;
+        const pct = Math.min(100, Math.max(10, Math.round((u.kmSaatIni / u.kmTargetServis) * 100)));
+        return `
+          <div class="p-3 rounded-xl border ${isWarning ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/50'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-xs text-slate-900">${u.nama} <span class="font-normal text-slate-500">(${u.plat})</span></span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isWarning ? 'bg-amber-500 text-slate-950' : 'bg-emerald-100 text-emerald-800'}">
+                ${isWarning ? `SEGERA SERVIS (Sisa ${sisa} KM)` : 'AMAN'}
+              </span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-600 mt-1.5">
+              <span>KM: <strong>${u.kmSaatIni.toLocaleString('id-ID')}</strong></span>
+              <span>Target: <strong>${u.kmTargetServis.toLocaleString('id-ID')}</strong></span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden">
+              <div class="h-full ${isWarning ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Lunas') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (status === 'DP Masuk') return 'bg-amber-100 text-amber-800 border-amber-200';
+      if (status === 'Selesai') return 'bg-blue-100 text-blue-800 border-blue-200';
+      if (status === 'Batal') return 'bg-slate-200 text-slate-600 border-slate-300';
+      return 'bg-rose-100 text-rose-800 border-rose-200';
+    }
+
+    // =========================================================
+    // 2. TRANSAKSI SEWA & VALIDASI ANTI-BENTROK REAL-TIME
+    // =========================================================
+    function openNewBookingForm() {
+      switchTab('transaksi');
+      document.getElementById('booking-form-title').textContent = 'Input Booking Sewa Baru (Half Day 8j / Full Day 16j)';
+      document.getElementById('bk-edit-id').value = '';
+      document.getElementById('booking-form').reset();
+      document.getElementById('bk-paket-mode').value = 'AUTO';
+      document.getElementById('bk-manual-status').value = 'AUTO';
+      document.getElementById('bk-sopir-wrapper').classList.add('hidden');
+      initBookingFormDefaults();
+      document.getElementById('booking-form-card').classList.remove('hidden');
+      document.getElementById('booking-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openEditBookingForm(bookingId) {
+      const tx = appState.transaksi.find(t => t.id === bookingId);
+      if (!tx) return;
+      switchTab('transaksi');
+      initBookingFormDefaults();
+
+      document.getElementById('booking-form-title').textContent = `Edit Transaksi Sewa (${tx.id})`;
+      document.getElementById('bk-edit-id').value = tx.id;
+      document.getElementById('bk-waktu-ambil').value = tx.waktuAmbil;
+      document.getElementById('bk-waktu-kembali').value = tx.waktuKembali;
+      document.getElementById('bk-paket-mode').value = tx.paketMode || 'AUTO';
+      document.getElementById('bk-jenis-layanan').value = tx.jenisLayanan;
+      handleLayananChange();
+      if (tx.idSopir) document.getElementById('bk-id-sopir').value = tx.idSopir;
+      document.getElementById('bk-id-penyewa').value = tx.idPenyewa;
+      checkCustomerBlacklist();
+      document.getElementById('bk-nominal-dp').value = tx.nominalDp;
+      document.getElementById('bk-catatan').value = tx.catatan || '';
+      document.getElementById('bk-manual-status').value = (tx.status === 'Selesai' || tx.status === 'Batal') ? tx.status : 'AUTO';
+
+      recalculateBooking(tx.idUnit);
+      document.getElementById('booking-form-card').classList.remove('hidden');
+      document.getElementById('booking-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeBookingForm() {
+      document.getElementById('booking-form-card').classList.add('hidden');
+      document.getElementById('bk-edit-id').value = '';
+    }
+
+    function initBookingFormDefaults() {
+      const ambilEl = document.getElementById('bk-waktu-ambil');
+      const kembaliEl = document.getElementById('bk-waktu-kembali');
+      if (!ambilEl.value) ambilEl.value = getRelativeDateStr(1, 8, 0);
+      if (!kembaliEl.value) kembaliEl.value = getRelativeDateStr(1, 16, 0); // Default 8 jam (Half Day)
+
+      const custSelect = document.getElementById('bk-id-penyewa');
+      const prevCust = custSelect.value;
+      custSelect.innerHTML = appState.penyewa.map(c =>
+        `<option value="${c.id}">${c.nama} (${c.wa}) ${c.status === 'Blacklist' ? '[BLACKLIST]' : ''}</option>`
+      ).join('');
+      if (prevCust && appState.penyewa.some(c => c.id === prevCust)) custSelect.value = prevCust;
+
+      const drvSelect = document.getElementById('bk-id-sopir');
+      const activeDrivers = appState.sopir.filter(d => d.status === 'Aktif');
+      drvSelect.innerHTML = (activeDrivers.length > 0 ? activeDrivers : appState.sopir).map(d =>
+        `<option value="${d.id}">${d.nama} (${d.status})</option>`
+      ).join('');
+
+      checkCustomerBlacklist();
+      recalculateBooking();
+    }
+
+    function handleLayananChange() {
+      const layanan = document.getElementById('bk-jenis-layanan').value;
+      const sopirWrapper = document.getElementById('bk-sopir-wrapper');
+      if (layanan === 'Dengan Sopir' || layanan === 'Sopir + Guide') {
+        sopirWrapper.classList.remove('hidden');
+      } else {
+        sopirWrapper.classList.add('hidden');
+      }
+      recalculateBooking();
+    }
+
+    function checkCustomerBlacklist() {
+      const custId = document.getElementById('bk-id-penyewa').value;
+      const cust = appState.penyewa.find(c => c.id === custId);
+      const warn = document.getElementById('bk-blacklist-warning');
+      if (cust && cust.status === 'Blacklist') {
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    function checkUnitConflict(unitId, startStr, endStr, ignoreBookingId = '') {
+      const startA = new Date(startStr);
+      const endA = new Date(endStr);
+      if (isNaN(startA) || isNaN(endA) || endA <= startA) return null;
+
+      return appState.transaksi.find(t => {
+        if (t.id === ignoreBookingId) return false;
+        if (t.idUnit !== unitId || t.status === 'Selesai' || t.status === 'Batal') return false;
+        const startB = new Date(t.waktuAmbil);
+        const endB = new Date(t.waktuKembali);
+        return startA < endB && endA > startB;
+      }) || null;
+    }
+
+    function recalculateBooking(preferredUnitId = null) {
+      const editId = document.getElementById('bk-edit-id').value;
+      const startStr = document.getElementById('bk-waktu-ambil').value;
+      const endStr = document.getElementById('bk-waktu-kembali').value;
+      const paketMode = document.getElementById('bk-paket-mode').value;
+      const layanan = document.getElementById('bk-jenis-layanan').value;
+      const selectedInput = document.getElementById('bk-selected-unit');
+
+      if (preferredUnitId) selectedInput.value = preferredUnitId;
+
+      const start = new Date(startStr);
+      const end = new Date(endStr);
+      const isValidRange = !isNaN(start) && !isNaN(end) && end > start;
+
+      const container = document.getElementById('bk-unit-cards');
+      let currentSelectedValid = false;
+
+      container.innerHTML = appState.armada.map(unit => {
+        const conflict = isValidRange ? checkUnitConflict(unit.id, startStr, endStr, editId) : null;
+        const isSelected = !conflict && selectedInput.value === unit.id;
+        if (isSelected) currentSelectedValid = true;
+
+        const previewCalc = calculateRentalPricing(unit, startStr, endStr, paketMode, layanan);
+
+        if (conflict) {
+          const conflictCust = appState.penyewa.find(c => c.id === conflict.idPenyewa);
+          return `
+            <div class="p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50/90 opacity-90 cursor-not-allowed select-none">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-sm text-rose-950">${unit.nama}</span>
+                <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[10px]">BENTROK JADWAL</span>
+              </div>
+              <p class="text-[11px] text-rose-700 font-mono mt-0.5">${unit.plat}</p>
+              <p class="text-[11px] text-rose-800 mt-2 leading-snug">
+                <i class="fa-solid fa-ban"></i> Terbooking (${conflictCust ? conflictCust.nama : conflict.id}):<br>
+                <strong>${formatDateTimeID(conflict.waktuAmbil)}</strong> s/d <strong>${formatDateTimeID(conflict.waktuKembali)}</strong>
+              </p>
+            </div>
+          `;
+        }
+
+        return `
+          <div onclick="selectBookingUnit('${unit.id}')" class="p-3.5 rounded-xl border-2 cursor-pointer transition ${isSelected ? 'border-emerald-600 bg-emerald-50/70 shadow-sm' : 'border-slate-200 hover:border-emerald-400 bg-white'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-sm text-slate-900">${unit.nama}</span>
+              <span class="px-2 py-0.5 rounded ${isSelected ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-800'} font-bold text-[10px]">
+                ${isSelected ? 'TERPILIH' : 'TERSEDIA'}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-mono mt-0.5">${unit.plat}</p>
+            <div class="text-[11px] text-slate-600 mt-2 space-y-0.5">
+              <div>8j Half Day: <strong>${formatEGP(unit.tarifHalfDay)}</strong> • 16j Full Day: <strong>${formatEGP(unit.tarifFullDay)}</strong></div>
+              <div class="text-[10px] text-slate-400">Overtime: ${formatEGP(unit.tarifOvertime)}/jam</div>
+            </div>
+            ${previewCalc.isValidRange ? `
+              <div class="mt-2 pt-2 border-t border-slate-200/70 text-xs font-extrabold text-emerald-700">
+                Estimasi Total: ${formatEGP(previewCalc.totalBiaya)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (!currentSelectedValid) {
+        const firstAvailable = appState.armada.find(u => !checkUnitConflict(u.id, startStr, endStr, editId));
+        selectedInput.value = firstAvailable ? firstAvailable.id : '';
+        if (firstAvailable && !preferredUnitId) {
+          recalculateBooking(firstAvailable.id);
+          return;
+        }
+      }
+
+      const activeUnit = appState.armada.find(u => u.id === selectedInput.value);
+      const calc = calculateRentalPricing(activeUnit, startStr, endStr, paketMode, layanan);
+
+      const nominalDp = Math.max(0, Number(document.getElementById('bk-nominal-dp').value || 0));
+      const sisaTagihan = Math.max(0, calc.totalBiaya - nominalDp);
+
+      const manualStatus = document.getElementById('bk-manual-status').value;
+      let statusText = 'Belum Bayar';
+      if (manualStatus === 'Selesai' || manualStatus === 'Batal') {
+        statusText = manualStatus;
+      } else if (calc.totalBiaya > 0 && nominalDp >= calc.totalBiaya) {
+        statusText = 'Lunas';
+      } else if (nominalDp > 0) {
+        statusText = 'DP Masuk';
+      }
+
+      const statusBadgeClass = statusText === 'Lunas' || statusText === 'Selesai'
+        ? 'bg-emerald-500/20 text-emerald-300'
+        : statusText === 'DP Masuk'
+          ? 'bg-amber-500/20 text-amber-300'
+          : 'bg-rose-500/20 text-rose-300';
+
+      document.getElementById('bk-display-durasi').textContent = calc.paketLabel;
+      document.getElementById('bk-display-tarif').textContent = calc.isValidRange ? `Durasi aktual: ${calc.durasiJam} Jam` : 'Cek jam ambil/kembali';
+      document.getElementById('bk-display-rincian').textContent = `Unit: ${formatEGP(calc.biayaUnit)}`;
+      document.getElementById('bk-display-sopir-fee').textContent = layanan === 'Sopir + Guide'
+        ? `Sopir + Guide: ${formatEGP(calc.biayaSopir)}`
+        : layanan === 'Dengan Sopir'
+          ? `Jasa Sopir: ${formatEGP(calc.biayaSopir)}`
+          : 'Tanpa Sopir (0 EGP)';
+      document.getElementById('bk-display-total').textContent = formatEGP(calc.totalBiaya);
+      document.getElementById('bk-display-sisa').textContent = formatEGP(sisaTagihan);
+
+      const statusEl = document.getElementById('bk-display-status');
+      statusEl.textContent = statusText;
+      statusEl.className = `inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold ${statusBadgeClass}`;
+    }
+
+    function selectBookingUnit(unitId) {
+      recalculateBooking(unitId);
+    }
+
+    function submitBookingForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('bk-edit-id').value;
+      const startStr = document.getElementById('bk-waktu-ambil').value;
+      const endStr = document.getElementById('bk-waktu-kembali').value;
+      const paketMode = document.getElementById('bk-paket-mode').value;
+      const unitId = document.getElementById('bk-selected-unit').value;
+      const custId = document.getElementById('bk-id-penyewa').value;
+      const layanan = document.getElementById('bk-jenis-layanan').value;
+      const sopirId = (layanan === 'Dengan Sopir' || layanan === 'Sopir + Guide') ? document.getElementById('bk-id-sopir').value : '';
+      const catatan = document.getElementById('bk-catatan').value.trim();
+      const manualStatus = document.getElementById('bk-manual-status').value;
+
+      if (new Date(endStr) <= new Date(startStr)) {
+        showToast('Waktu kembali harus lebih akhir dari waktu ambil!', 'error');
+        return;
+      }
+
+      if (!unitId) {
+        showToast('Peringatan Bentrok: Semua unit terbooking atau belum ada unit tersedia yang dipilih.', 'error');
+        return;
+      }
+
+      if (manualStatus !== 'Batal' && manualStatus !== 'Selesai') {
+        const conflict = checkUnitConflict(unitId, startStr, endStr, editId);
+        if (conflict) {
+          showToast('BENTROK JADWAL: Unit ini sudah terbooking pada rentang waktu tersebut!', 'error');
+          return;
+        }
+      }
+
+      const unit = appState.armada.find(u => u.id === unitId);
+      const cust = appState.penyewa.find(c => c.id === custId);
+      const calc = calculateRentalPricing(unit, startStr, endStr, paketMode, layanan);
+
+      const nominalDp = Math.max(0, Number(document.getElementById('bk-nominal-dp').value || 0));
+      const sisaTagihan = Math.max(0, calc.totalBiaya - nominalDp);
+
+      let finalStatus = 'Belum Bayar';
+      if (manualStatus === 'Selesai' || manualStatus === 'Batal') {
+        finalStatus = manualStatus;
+      } else if (nominalDp >= calc.totalBiaya) {
+        finalStatus = 'Lunas';
+      } else if (nominalDp > 0) {
+        finalStatus = 'DP Masuk';
+      }
+
+      if (editId) {
+        const idx = appState.transaksi.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          const prevDp = appState.transaksi[idx].nominalDp;
+          const addedPayment = Math.max(0, nominalDp - prevDp);
+          appState.transaksi[idx] = {
+            ...appState.transaksi[idx],
+            idUnit: unitId,
+            idPenyewa: custId,
+            jenisLayanan: layanan,
+            paketMode,
+            paketLabel: calc.paketLabel,
+            idSopir: sopirId,
+            waktuAmbil: startStr,
+            waktuKembali: endStr,
+            durasiJam: calc.durasiJam,
+            biayaUnit: calc.biayaUnit,
+            biayaSopir: calc.biayaSopir,
+            totalBiaya: calc.totalBiaya,
+            nominalDp,
+            sisaTagihan,
+            status: finalStatus,
+            catatan
+          };
+          if (addedPayment > 0) {
+            appState.keuangan.unshift({
+              id: 'FIN-' + Date.now(),
+              tanggal: getRelativeDateOnly(0),
+              idUnit: unitId,
+              kategori: 'Pemasukan Sewa',
+              jenisArus: 'Masuk',
+              nominal: addedPayment,
+              keterangan: `Tambahan Pembayaran Sewa ${editId} (${cust ? cust.nama : ''})`
+            });
+          }
+          showToast(`Transaksi ${editId} berhasil diperbarui!`);
+        }
+      } else {
+        const newBookingId = `BK-2026-${String(appState.transaksi.length + 1).padStart(3, '0')}`;
+        appState.transaksi.unshift({
+          id: newBookingId,
+          idUnit: unitId,
+          idPenyewa: custId,
+          jenisLayanan: layanan,
+          paketMode,
+          paketLabel: calc.paketLabel,
+          idSopir: sopirId,
+          waktuAmbil: startStr,
+          waktuKembali: endStr,
+          durasiJam: calc.durasiJam,
+          biayaUnit: calc.biayaUnit,
+          biayaSopir: calc.biayaSopir,
+          totalBiaya: calc.totalBiaya,
+          nominalDp,
+          sisaTagihan,
+          status: finalStatus,
+          catatan
+        });
+
+        if (nominalDp > 0) {
+          appState.keuangan.unshift({
+            id: 'FIN-' + Date.now(),
+            tanggal: getRelativeDateOnly(0),
+            idUnit: unitId,
+            kategori: 'Pemasukan Sewa',
+            jenisArus: 'Masuk',
+            nominal: nominalDp,
+            keterangan: `${finalStatus === 'Lunas' ? 'Pelunasan' : 'DP'} Sewa ${newBookingId} (${cust ? cust.nama : ''})`
+          });
+        }
+        showToast(`Booking ${newBookingId} (${unit.nama}) berhasil disimpan!`);
+      }
+
+      saveAppState();
+      closeBookingForm();
+      renderTransactionsList();
+    }
+
+    function renderTransactionsList() {
+      const statusFilter = document.getElementById('filter-tx-status').value;
+      const unitFilter = document.getElementById('filter-tx-unit').value;
+      const searchQ = document.getElementById('filter-tx-search').value.toLowerCase();
+
+      const unitSelect = document.getElementById('filter-tx-unit');
+      const prevUnitVal = unitSelect.value;
+      unitSelect.innerHTML = `<option value="ALL">Semua Unit Mobil</option>` +
+        appState.armada.map(u => `<option value="${u.id}">${u.nama} (${u.plat})</option>`).join('');
+      unitSelect.value = prevUnitVal || 'ALL';
+
+      const filtered = appState.transaksi.filter(t => {
+        if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
+        if (unitFilter !== 'ALL' && t.idUnit !== unitFilter) return false;
+        if (searchQ) {
+          const cust = appState.penyewa.find(c => c.id === t.idPenyewa);
+          const unit = appState.armada.find(u => u.id === t.idUnit);
+          const hay = `${t.id} ${cust ? cust.nama : ''} ${unit ? unit.nama : ''}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('transactions-list-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Tidak ditemukan transaksi yang sesuai filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const unit = appState.armada.find(u => u.id === t.idUnit);
+        const cust = appState.penyewa.find(c => c.id === t.idPenyewa);
+        const drv = t.idSopir ? appState.sopir.find(d => d.id === t.idSopir) : null;
+        const badgeColor = getStatusBadgeClass(t.status);
+
+        return `
+          <div class="p-4 sm:p-5 hover:bg-slate-50/70 transition space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-900 text-white">${t.id}</span>
+                  <span class="font-bold text-sm text-slate-900">${unit ? unit.nama : t.idUnit} <span class="text-slate-500 font-normal">(${unit ? unit.plat : ''})</span></span>
+                  <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badgeColor}">${t.status}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${t.paketLabel || ''}</span>
+                </div>
+                <p class="text-xs text-slate-600">
+                  Penyewa: <strong class="text-slate-900">${cust ? cust.nama : '-'}</strong> (${cust ? cust.wa : '-'}) •
+                  Layanan: <strong>${t.jenisLayanan}</strong> ${drv ? `(${drv.nama})` : ''}
+                </p>
+                <p class="text-xs text-slate-500">
+                  <i class="fa-regular fa-clock text-slate-400"></i> ${formatDateTimeID(t.waktuAmbil)} &rarr; ${formatDateTimeID(t.waktuKembali)} (<strong>${t.durasiJam || 0} Jam</strong>)
+                  ${t.biayaSopir > 0 ? ` • Unit: ${formatEGP(t.biayaUnit)} + Sopir: ${formatEGP(t.biayaSopir)}` : ''}
+                </p>
+              </div>
+
+              <!-- Rincian Nominal -->
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                <div>
+                  <p class="text-[10px] uppercase text-slate-400 font-semibold">Total Biaya</p>
+                  <p class="text-xs font-bold text-slate-900">${formatEGP(t.totalBiaya)}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] uppercase text-slate-400 font-semibold">DP / Masuk</p>
+                  <p class="text-xs font-bold text-emerald-600">${formatEGP(t.nominalDp)}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] uppercase text-slate-400 font-semibold">Sisa Tagihan</p>
+                  <p class="text-xs font-extrabold ${t.sisaTagihan > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatEGP(t.sisaTagihan)}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Lengkap -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button onclick="openPaymentModal('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-qrcode"></i> Bayar / Tagihan
+              </button>
+              <button onclick="openPrintModal('${t.id}', 'invoice')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-pdf"></i> Dokumen
+              </button>
+              <button onclick="openEditBookingForm('${t.id}')" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </button>
+              ${t.status !== 'Selesai' && t.status !== 'Batal' ? `
+                <button onclick="markBookingCompleted('${t.id}')" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-flag-checkered"></i> Selesai
+                </button>
+                <button onclick="cancelBooking('${t.id}')" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-ban"></i> Cancel
+                </button>
+              ` : ''}
+              <button onclick="openDeleteBookingModal('${t.id}')" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition ml-auto">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markBookingCompleted(bookingId) {
+      const tx = appState.transaksi.find(t => t.id === bookingId);
+      if (!tx) return;
+      tx.status = 'Selesai';
+      saveAppState();
+      showToast(`Transaksi ${bookingId} ditandai Selesai!`);
+      renderTransactionsList();
+      renderDashboard();
+    }
+
+    function cancelBooking(bookingId) {
+      const tx = appState.transaksi.find(t => t.id === bookingId);
+      if (!tx) return;
+      tx.status = 'Batal';
+      saveAppState();
+      showToast(`Booking ${bookingId} dibatalkan. Jadwal unit kini kosong kembali.`, 'warning');
+      renderTransactionsList();
+      renderDashboard();
+    }
+
+    function openDeleteBookingModal(bookingId) {
+      const tx = appState.transaksi.find(t => t.id === bookingId);
+      if (!tx) return;
+      const unit = appState.armada.find(u => u.id === tx.idUnit);
+      const cust = appState.penyewa.find(c => c.id === tx.idPenyewa);
+      document.getElementById('del-booking-id').value = bookingId;
+      document.getElementById('del-booking-desc').textContent = `Hapus permanen ${bookingId} (${cust ? cust.nama : '-'} • ${unit ? unit.nama : '-'})?`;
+      document.getElementById('del-booking-remove-cashflow').checked = true;
+      document.getElementById('delete-booking-modal').classList.remove('hidden');
+    }
+
+    function executeDeleteBooking() {
+      const bookingId = document.getElementById('del-booking-id').value;
+      const removeCashflow = document.getElementById('del-booking-remove-cashflow').checked;
+      appState.transaksi = appState.transaksi.filter(t => t.id !== bookingId);
+      if (removeCashflow) {
+        appState.keuangan = appState.keuangan.filter(k => !k.keterangan.includes(bookingId));
+      }
+      saveAppState();
+      closeModal('delete-booking-modal');
+      showToast(`Booking ${bookingId} berhasil dihapus permanen.`);
+      renderTransactionsList();
+      renderDashboard();
+    }
+
+    function editFromPaymentModal() {
+      const id = activePaymentBookingId;
+      closeModal('payment-modal');
+      if (isCalendarFullscreen) toggleCalendarFullscreen();
+      if (id) openEditBookingForm(id);
+    }
+
+    function cancelFromPaymentModal() {
+      const id = activePaymentBookingId;
+      closeModal('payment-modal');
+      if (id) cancelBooking(id);
+    }
+
+    function deleteFromPaymentModal() {
+      const id = activePaymentBookingId;
+      closeModal('payment-modal');
+      if (id) openDeleteBookingModal(id);
+    }
+
+    // =========================================================
+    // 3. SIMULASI PEMBAYARAN & PESAN WHATSAPP TAGIHAN (EGP)
+    // =========================================================
+    function openPaymentModal(bookingId) {
+      const tx = appState.transaksi.find(t => t.id === bookingId);
+      if (!tx) return;
+      activePaymentBookingId = bookingId;
+
+      const unit = appState.armada.find(u => u.id === tx.idUnit);
+      const cust = appState.penyewa.find(c => c.id === tx.idPenyewa);
+
+      document.getElementById('pay-booking-id').textContent = tx.id;
+      document.getElementById('pay-customer-unit').textContent = `${cust ? cust.nama : '-'} • ${unit ? unit.nama : '-'}`;
+
+      const badge = document.getElementById('pay-current-status');
+      badge.textContent = tx.status;
+      badge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${getStatusBadgeClass(tx.status)}`;
+
+      const select = document.getElementById('pay-type-select');
+      const suggestedDp = Math.round(tx.totalBiaya * 0.3);
+      if (tx.sisaTagihan === 0 || tx.status === 'Lunas' || tx.status === 'Selesai') {
+        select.innerHTML = `<option value="0">Tagihan Sudah Lunas (0 EGP)</option>`;
+      } else if (tx.nominalDp > 0) {
+        select.innerHTML = `<option value="${tx.sisaTagihan}">Pelunasan Sisa Tagihan (${formatEGP(tx.sisaTagihan)})</option>`;
+      } else {
+        select.innerHTML = `
+          <option value="${suggestedDp}">Bayar DP 30% (${formatEGP(suggestedDp)})</option>
+          <option value="${tx.totalBiaya}">Pelunasan Penuh (${formatEGP(tx.totalBiaya)})</option>
+        `;
+      }
+
+      const numericId = tx.id.replace(/\D/g, '').padStart(6, '0');
+      const vaNumber = `LM-${numericId}-EGP`;
+      document.getElementById('pay-va-number').value = vaNumber;
+
+      updatePaymentQR();
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function updatePaymentQR() {
+      const tx = appState.transaksi.find(t => t.id === activePaymentBookingId);
+      if (!tx) return;
+      const unit = appState.armada.find(u => u.id === tx.idUnit);
+      const cust = appState.penyewa.find(c => c.id === tx.idPenyewa);
+      const amount = Number(document.getElementById('pay-type-select').value || 0);
+      const refNumber = document.getElementById('pay-va-number').value;
+
+      document.getElementById('pay-amount-display').textContent = formatEGP(amount);
+
+      const qrisPayload = `LINTAS_MESIR|${activePaymentBookingId}|EGP_${amount}|${refNumber}`;
+      new QRious({
+        element: document.getElementById('qris-canvas'),
+        value: qrisPayload,
+        size: 160,
+        level: 'M'
+      });
+
+      const waText = `Assalamu'alaikum Kak ${cust ? cust.nama : ''},\nBerikut rincian tagihan sewa mobil *Lintas Mesir* - *${unit ? unit.nama : ''} (${unit ? unit.plat : ''})* [${tx.id}]:\n• Paket: ${tx.paketLabel || ''} (${tx.jenisLayanan})\n• Jadwal: ${formatDateTimeID(tx.waktuAmbil)} s/d ${formatDateTimeID(tx.waktuKembali)}\n• Total Biaya: ${formatEGP(tx.totalBiaya)}\n• Tagihan Saat Ini: *${formatEGP(amount)}*\n\nKonfirmasi & info pembayaran hubungi WA Admin: +201126787778 (Fikri Bule). Terima kasih!`;
+      document.getElementById('pay-wa-message').value = waText;
+    }
+
+    function simulateIncomingPayment() {
+      const tx = appState.transaksi.find(t => t.id === activePaymentBookingId);
+      if (!tx) return;
+      const amountPaid = Number(document.getElementById('pay-type-select').value || 0);
+
+      if (amountPaid <= 0) {
+        showToast('Tagihan transaksi ini sudah lunas.', 'warning');
+        return;
+      }
+
+      const cust = appState.penyewa.find(c => c.id === tx.idPenyewa);
+      tx.nominalDp += amountPaid;
+      tx.sisaTagihan = Math.max(0, tx.totalBiaya - tx.nominalDp);
+      tx.status = tx.sisaTagihan === 0 ? 'Lunas' : 'DP Masuk';
+
+      appState.keuangan.unshift({
+        id: 'FIN-' + Date.now(),
+        tanggal: getRelativeDateOnly(0),
+        idUnit: tx.idUnit,
+        kategori: 'Pemasukan Sewa',
+        jenisArus: 'Masuk',
+        nominal: amountPaid,
+        keterangan: `Pembayaran (${tx.status}) - ${tx.id} (${cust ? cust.nama : ''})`
+      });
+
+      saveAppState();
+      closeModal('payment-modal');
+      showToast(`Pembayaran ${formatEGP(amountPaid)} diterima (${tx.status})!`);
+      renderDashboard();
+      renderTransactionsList();
+    }
+
+    function copyInputText(inputId, label) {
+      const input = document.getElementById(inputId);
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin!`);
+      } catch (e) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+    }
+
+    // =========================================================
+    // 4. CETAK INVOICE & SURAT PERJANJIAN SEWA (SIAP PRINT A4)
+    // =========================================================
+    function openPrintModal(bookingId, docType = 'invoice') {
+      activePrintBookingId = bookingId;
+      activePrintDocType = docType;
+      renderPrintableDocument();
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function switchDocumentType(docType) {
+      activePrintDocType = docType;
+      renderPrintableDocument();
+    }
+
+    function renderPrintableDocument() {
+      const tx = appState.transaksi.find(t => t.id === activePrintBookingId);
+      if (!tx) return;
+
+      const unit = appState.armada.find(u => u.id === tx.idUnit);
+      const cust = appState.penyewa.find(c => c.id === tx.idPenyewa);
+      const drv = tx.idSopir ? appState.sopir.find(d => d.id === tx.idSopir) : null;
+
+      document.getElementById('btn-doc-invoice').className = activePrintDocType === 'invoice'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white';
+      document.getElementById('btn-doc-contract').className = activePrintDocType === 'contract'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white';
+
+      const docContainer = document.getElementById('printable-document');
+      const printDate = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      if (activePrintDocType === 'invoice') {
+        const stampColor = tx.status === 'Lunas' || tx.status === 'Selesai'
+          ? 'border-emerald-600 text-emerald-600'
+          : tx.status === 'DP Masuk'
+            ? 'border-amber-600 text-amber-600'
+            : 'border-rose-600 text-rose-600';
+
+        docContainer.innerHTML = `
+          <div class="space-y-6 text-slate-800 relative">
+            <div class="absolute right-4 top-48 border-4 ${stampColor} px-4 py-1.5 rounded-lg font-black text-lg tracking-widest uppercase -rotate-12 opacity-80 pointer-events-none">
+              ${tx.status}
+            </div>
+
+            <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4">
+              <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900">LINTAS MESIR — RENTAL MOBIL KAIRO</h1>
+                <p class="text-xs text-slate-600 mt-0.5">Operasional Kairo, Mesir • CP WA: +201126787778 (Fikri Bule)</p>
+                <p class="text-xs text-slate-500">Invoice / Kwitansi Resmi Sewa Kendaraan (Mata Uang: EGP)</p>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-3 py-1 bg-slate-900 text-white font-extrabold text-sm tracking-widest">INVOICE</span>
+                <p class="text-xs font-mono font-bold mt-1.5">No: INV/${tx.id}</p>
+                <p class="text-xs text-slate-500">Tanggal Cetak: ${printDate}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 text-xs">
+              <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+                <p class="font-bold text-slate-500 uppercase text-[10px] mb-1">Ditagihkan Kepada (Penyewa):</p>
+                <p class="font-bold text-sm text-slate-900">${cust ? cust.nama : '-'}</p>
+                <p class="mt-0.5">Paspor / NIK: ${cust && cust.nik ? cust.nik : '-'}</p>
+                <p>No. WhatsApp: ${cust ? cust.wa : '-'}</p>
+                <p class="mt-0.5 text-slate-600">${cust ? cust.alamat : '-'}</p>
+              </div>
+              <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+                <p class="font-bold text-slate-500 uppercase text-[10px] mb-1">Detail Jadwal Kendaraan:</p>
+                <p>Unit: <strong>${unit ? unit.nama : '-'} (${unit ? unit.plat : '-'})</strong></p>
+                <p class="mt-0.5">Layanan: <strong>${tx.jenisLayanan}</strong> ${drv ? `(${drv.nama})` : ''}</p>
+                <p class="mt-0.5">Ambil: <strong>${formatDateTimeID(tx.waktuAmbil)}</strong></p>
+                <p>Kembali: <strong>${formatDateTimeID(tx.waktuKembali)}</strong></p>
+              </div>
+            </div>
+
+            <table class="w-full border-collapse border border-slate-300 text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="border border-slate-300 py-2.5 px-3 text-left">Deskripsi Layanan Sewa</th>
+                  <th class="border border-slate-300 py-2.5 px-3 text-center">Paket / Durasi</th>
+                  <th class="border border-slate-300 py-2.5 px-3 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-slate-300 py-3 px-3">
+                    <strong>Sewa Unit ${unit ? unit.nama : ''} (${unit ? unit.plat : ''})</strong><br>
+                    <span class="text-slate-500">Sistem: ${tx.jenisLayanan} ${tx.catatan ? `• Catatan: ${tx.catatan}` : ''}</span>
+                  </td>
+                  <td class="border border-slate-300 py-3 px-3 text-center font-semibold">${tx.paketLabel || ''} (${tx.durasiJam || 0} Jam)</td>
+                  <td class="border border-slate-300 py-3 px-3 text-right font-bold">${formatEGP(tx.biayaUnit)}</td>
+                </tr>
+                ${tx.biayaSopir > 0 ? `
+                <tr>
+                  <td class="border border-slate-300 py-3 px-3">
+                    <strong>Jasa ${tx.jenisLayanan === 'Sopir + Guide' ? 'Sopir + Guide' : 'Sopir Kairo'} (${drv ? drv.nama : 'Sopir Kantor'})</strong><br>
+                    <span class="text-slate-500">Tarif: ${tx.jenisLayanan === 'Sopir + Guide' ? '150 EGP/jam (+tunjangan jarak luar kota)' : '125 EGP/jam (+tunjangan jarak luar kota)'}</span>
+                  </td>
+                  <td class="border border-slate-300 py-3 px-3 text-center font-semibold">${tx.paketLabel || (tx.durasiJam + ' Jam')}</td>
+                  <td class="border border-slate-300 py-3 px-3 text-right font-bold">${formatEGP(tx.biayaSopir)}</td>
+                </tr>
+                ` : ''}
+              </tbody>
+            </table>
+
+            <div class="flex justify-end">
+              <div class="w-72 space-y-1.5 text-xs">
+                <div class="flex justify-between py-1 border-b border-slate-200">
+                  <span class="text-slate-600">Total Biaya Sewa:</span>
+                  <span class="font-bold">${formatEGP(tx.totalBiaya)}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-200 text-emerald-700">
+                  <span>DP / Pembayaran Masuk:</span>
+                  <span class="font-bold">- ${formatEGP(tx.nominalDp)}</span>
+                </div>
+                <div class="flex justify-between py-2 px-3 bg-slate-900 text-white rounded font-bold text-sm">
+                  <span>SISA TAGIHAN:</span>
+                  <span>${formatEGP(tx.sisaTagihan)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-8 pt-10 text-xs text-center">
+              <div>
+                <p class="text-slate-600">Penyewa / Pelanggan,</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">${cust ? cust.nama : '.........................'}</p>
+              </div>
+              <div>
+                <p class="text-slate-600">Hormat Kami (Lintas Mesir),</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">Admin Lintas Mesir</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const pasalLayanan = tx.jenisLayanan === 'Lepas Kunci'
+          ? `Kendaraan disewakan dengan sistem <strong>TANPA SOPIR (LEPAS KUNCI)</strong>. PIHAK KEDUA wajib memiliki SIM yang masih berlaku, dilarang memindahtangankan atau menyewakan kembali kendaraan kepada pihak ketiga tanpa izin tertulis dari PIHAK PERTAMA, serta bertanggung jawab penuh atas risiko kerusakan bodi/mesin akibat kelalaian penggunaan.`
+          : `Kendaraan disewakan <strong>DENGAN SOPIR</strong> yang ditugaskan oleh PIHAK PERTAMA (${drv ? drv.nama : 'Sopir Kantor'}) dengan tarif jasa sopir sebesar <strong>125 EGP/jam</strong>. Pengemudi bertanggung jawab atas pengoperasian kendaraan. Biaya BBM, tol, parkir, serta uang makan/penginapan sopir (untuk perjalanan luar kota) menjadi tanggungan PIHAK KEDUA.`;
+
+        docContainer.innerHTML = `
+          <div class="space-y-4 text-slate-900 text-xs leading-relaxed">
+            <div class="text-center border-b-2 border-slate-900 pb-3">
+              <h1 class="text-base font-extrabold uppercase tracking-wide">SURAT PERJANJIAN SEWA MENYEWA KENDARAAN</h1>
+              <p class="font-mono text-[11px] text-slate-600 mt-0.5">Nomor Perjanjian: SPK/${tx.id}</p>
+            </div>
+
+            <p>Pada hari ini, tanggal <strong>${printDate}</strong>, kami yang bertanda tangan di bawah ini:</p>
+
+            <div class="pl-3 space-y-1.5">
+              <p><strong>1. PIHAK PERTAMA (Pemilik / Pengelola Rental):</strong><br>
+              Nama Usaha: <strong>LINTAS MESIR RENTAL</strong> • Kairo, Mesir • CP WA: +201126787778 (Fikri Bule).</p>
+              <p><strong>2. PIHAK KEDUA (Penyewa):</strong><br>
+              Nama Lengkap: <strong>${cust ? cust.nama : '-'}</strong> • Paspor / NIK: <strong>${cust && cust.nik ? cust.nik : '-'}</strong> • No. SIM: <strong>${cust && cust.sim ? cust.sim : '-'}</strong><br>
+              No. Telepon/WA: <strong>${cust ? cust.wa : '-'}</strong> • Alamat Domisili: <strong>${cust ? cust.alamat : '-'}</strong></p>
+            </div>
+
+            <p>Kedua belah pihak telah sepakat untuk mengadakan perjanjian sewa menyewa kendaraan dengan ketentuan sebagai berikut:</p>
+
+            <div class="space-y-2.5">
+              <div>
+                <p class="font-bold">PASAL 1 — OBJEK KENDARAAN & PAKET DURASI SEWA</p>
+                <p>PIHAK PERTAMA menyewakan 1 (satu) unit kendaraan <strong>${unit ? unit.nama : '-'}</strong> Plat Nomor <strong>${unit ? unit.plat : '-'}</strong> (Odometer Awal: ${unit ? unit.kmSaatIni.toLocaleString('id-ID') : 0} km) kepada PIHAK KEDUA dengan paket <strong>${tx.paketLabel || ''} (${tx.durasiJam || 0} Jam)</strong>, terhitung mulai <strong>${formatDateTimeID(tx.waktuAmbil)}</strong> hingga <strong>${formatDateTimeID(tx.waktuKembali)}</strong>.</p>
+              </div>
+
+              <div>
+                <p class="font-bold">PASAL 2 — TARIF SEWA & CARA PEMBAYARAN</p>
+                <p>Harga sewa unit disepakati sebesar <strong>${formatEGP(tx.biayaUnit)}</strong>${tx.biayaSopir > 0 ? ` ditambah jasa sopir sebesar <strong>${formatEGP(tx.biayaSopir)}</strong>` : ''}, sehingga total biaya adalah <strong>${formatEGP(tx.totalBiaya)}</strong>. Uang muka (DP) yang telah dibayarkan sebesar <strong>${formatEGP(tx.nominalDp)}</strong> dan sisa pelunasan sebesar <strong>${formatEGP(tx.sisaTagihan)}</strong> wajib dilunasi sesuai kesepakatan.</p>
+              </div>
+
+              <div>
+                <p class="font-bold">PASAL 3 — SISTEM LAYANAN (${tx.jenisLayanan.toUpperCase()}) & TANGGUNG JAWAB</p>
+                <p>${pasalLayanan}</p>
+              </div>
+
+              <div>
+                <p class="font-bold">PASAL 4 — KETERLAMBATAN PENGEMBALIAN (OVERTIME)</p>
+                <p>Apabila PIHAK KEDUA terlambat mengembalikan kendaraan melampaui batas waktu paket pada Pasal 1 (Half Day 8 Jam / Full Day 16 Jam), dikenakan biaya overtime sebesar <strong>${unit ? formatEGP(unit.tarifOvertime) : '100 EGP'}/jam</strong> untuk unit${tx.jenisLayanan === 'Dengan Sopir' ? ' serta tambahan <strong>125 EGP/jam</strong> untuk jasa sopir' : ''}.</p>
+              </div>
+
+              <div>
+                <p class="font-bold">PASAL 5 — LARANGAN PENGGUNAAN KENDARAAN</p>
+                <p>PIHAK KEDUA dilarang keras menggunakan kendaraan untuk tindakan melanggar hukum Mesir, menggadaikan, menjual, memindahtangankan, atau membawa kendaraan keluar wilayah yang telah disepakati tanpa izin PIHAK PERTAMA.</p>
+              </div>
+            </div>
+
+            <p class="pt-1">Demikian Surat Perjanjian Sewa Menyewa Kendaraan ini dibuat dan ditandatangani oleh kedua belah pihak dalam keadaan sadar tanpa paksaan dari pihak manapun.</p>
+
+            <div class="grid grid-cols-2 gap-8 pt-6 text-center">
+              <div>
+                <p class="font-semibold">PIHAK PERTAMA (Lintas Mesir),</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">Admin Lintas Mesir</p>
+              </div>
+              <div>
+                <p class="font-semibold">PIHAK KEDUA (Penyewa),</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">${cust ? cust.nama : '.........................'}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // 5. DATABASE PENYEWA (PASPOR/KTP & SIM), SOPIR & ARMADA
+    // =========================================================
+    function openQuickCustomerModal(customerId = null) {
+      tempCustomerPhotos = { ktp: '', sim: '' };
+      document.getElementById('preview-ktp').classList.add('hidden');
+      document.getElementById('preview-sim').classList.add('hidden');
+
+      if (customerId) {
+        const c = appState.penyewa.find(item => item.id === customerId);
+        if (!c) return;
+        document.getElementById('customer-modal-title').textContent = 'Edit Data Penyewa';
+        document.getElementById('cust-edit-id').value = c.id;
+        document.getElementById('cust-nama').value = c.nama;
+        document.getElementById('cust-wa').value = c.wa;
+        document.getElementById('cust-nik').value = c.nik;
+        document.getElementById('cust-sim').value = c.sim;
+        document.getElementById('cust-alamat').value = c.alamat;
+        document.getElementById('cust-status').value = c.status;
+        if (c.fotoKtp) {
+          tempCustomerPhotos.ktp = c.fotoKtp;
+          const img = document.getElementById('preview-ktp');
+          img.src = c.fotoKtp;
+          img.classList.remove('hidden');
+        }
+        if (c.fotoSim) {
+          tempCustomerPhotos.sim = c.fotoSim;
+          const img = document.getElementById('preview-sim');
+          img.src = c.fotoSim;
+          img.classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('customer-modal-title').textContent = 'Tambah Data Penyewa Baru';
+        document.getElementById('cust-edit-id').value = '';
+        document.getElementById('cust-nama').value = '';
+        document.getElementById('cust-wa').value = '';
+        document.getElementById('cust-nik').value = '';
+        document.getElementById('cust-sim').value = '';
+        document.getElementById('cust-alamat').value = '';
+        document.getElementById('cust-status').value = 'Aman';
+      }
+
+      document.getElementById('customer-modal').classList.remove('hidden');
+    }
+
+    function handleDocumentImageUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedData = canvas.toDataURL('image/jpeg', 0.7);
+          tempCustomerPhotos[type] = compressedData;
+          const previewEl = document.getElementById(`preview-${type}`);
+          previewEl.src = compressedData;
+          previewEl.classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveCustomerForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('cust-edit-id').value;
+      const payload = {
+        nama: document.getElementById('cust-nama').value.trim(),
+        wa: document.getElementById('cust-wa').value.trim(),
+        nik: document.getElementById('cust-nik').value.trim(),
+        sim: document.getElementById('cust-sim').value.trim(),
+        alamat: document.getElementById('cust-alamat').value.trim(),
+        status: document.getElementById('cust-status').value,
+        fotoKtp: tempCustomerPhotos.ktp,
+        fotoSim: tempCustomerPhotos.sim
+      };
+
+      if (editId) {
+        const idx = appState.penyewa.findIndex(c => c.id === editId);
+        if (idx !== -1) appState.penyewa[idx] = { ...appState.penyewa[idx], ...payload };
+        showToast('Data penyewa berhasil diperbarui!');
+      } else {
+        const newId = 'CUST-' + String(appState.penyewa.length + 1).padStart(2, '0') + '-' + Math.floor(Math.random() * 90 + 10);
+        appState.penyewa.unshift({ id: newId, ...payload });
+        showToast('Penyewa baru berhasil ditambahkan!');
+        const bkSelect = document.getElementById('bk-id-penyewa');
+        if (bkSelect) {
+          initBookingFormDefaults();
+          bkSelect.value = newId;
+          checkCustomerBlacklist();
+        }
+      }
+
+      saveAppState();
+      closeModal('customer-modal');
+      renderCustomersAndDrivers();
+    }
+
+    function deleteCustomer(customerId) {
+      const hasTx = appState.transaksi.some(t => t.idPenyewa === customerId);
+      if (hasTx) {
+        showToast('Penyewa memiliki riwayat transaksi dan tidak dapat dihapus.', 'warning');
+        return;
+      }
+      appState.penyewa = appState.penyewa.filter(c => c.id !== customerId);
+      saveAppState();
+      showToast('Data penyewa dihapus.');
+      renderCustomersAndDrivers();
+    }
+
+    function renderCustomersAndDrivers() {
+      const q = document.getElementById('search-customer-input').value.toLowerCase();
+      const filtered = appState.penyewa.filter(c =>
+        `${c.nama} ${c.nik} ${c.wa} ${c.sim}`.toLowerCase().includes(q)
+      );
+
+      document.getElementById('customers-grid').innerHTML = filtered.map(c => {
+        const waClean = c.wa.replace(/^0/, '62').replace(/\D/g, '');
+        return `
+          <div class="bg-white rounded-2xl border ${c.status === 'Blacklist' ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-900">${c.nama}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-600"></i> ${c.wa}</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'Blacklist' ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                  ${c.status}
+                </span>
+              </div>
+
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-1 font-mono text-slate-700">
+                <div>PASPOR / NIK: <strong>${c.nik || '-'}</strong></div>
+                <div>NO. SIM: <strong>${c.sim || '-'}</strong></div>
+              </div>
+              <p class="text-xs text-slate-600 mt-2 line-clamp-2">${c.alamat}</p>
+
+              ${(c.fotoKtp || c.fotoSim) ? `
+                <div class="grid grid-cols-2 gap-2 mt-2.5">
+                  ${c.fotoKtp ? `<div><span class="text-[9px] text-slate-400 block">Paspor / KTP</span><img src="${c.fotoKtp}" class="h-16 w-full object-cover rounded-lg border border-slate-200" alt="Paspor/KTP"></div>` : ''}
+                  ${c.fotoSim ? `<div><span class="text-[9px] text-slate-400 block">Foto SIM</span><img src="${c.fotoSim}" class="h-16 w-full object-cover rounded-lg border border-slate-200" alt="SIM"></div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <a href="https://wa.me/${waClean}" target="_blank" rel="noopener" class="flex-1 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs text-center transition">
+                <i class="fa-brands fa-whatsapp"></i> Chat WA
+              </a>
+              <button onclick="openQuickCustomerModal('${c.id}')" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                <i class="fa-solid fa-pen"></i> Edit
+              </button>
+              <button onclick="deleteCustomer('${c.id}')" title="Hapus Penyewa" class="px-2.5 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('drivers-list').innerHTML = appState.sopir.map(d => `
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-xs text-slate-900">${d.nama}</p>
+            <p class="text-[11px] text-slate-500">${d.wa}</p>
+          </div>
+          <button onclick="toggleDriverStatus('${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${d.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+            ${d.status}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addDriver(e) {
+      e.preventDefault();
+      const nama = document.getElementById('new-driver-name').value.trim();
+      const wa = document.getElementById('new-driver-wa').value.trim();
+      if (!nama || !wa) return;
+      appState.sopir.push({
+        id: 'DRV-' + Date.now(),
+        nama,
+        wa,
+        status: 'Aktif'
+      });
+      saveAppState();
+      document.getElementById('new-driver-name').value = '';
+      document.getElementById('new-driver-wa').value = '';
+      showToast(`Sopir ${nama} ditambahkan!`);
+      renderCustomersAndDrivers();
+    }
+
+    function toggleDriverStatus(driverId) {
+      const drv = appState.sopir.find(d => d.id === driverId);
+      if (!drv) return;
+      drv.status = drv.status === 'Aktif' ? 'Libur' : 'Aktif';
+      saveAppState();
+      renderCustomersAndDrivers();
+    }
+
+    // =========================================================
+    // 6. MASTER ARMADA & SERVIS KM
+    // =========================================================
+    function renderFleetManagement() {
+      document.getElementById('fleet-cards-grid').innerHTML = appState.armada.map(u => {
+        const sisaKm = u.kmTargetServis - u.kmSaatIni;
+        const isWarning = sisaKm <= 500;
+        const pct = Math.min(100, Math.max(8, Math.round((u.kmSaatIni / u.kmTargetServis) * 100)));
+
+        return `
+          <div class="bg-white rounded-2xl border ${isWarning ? 'border-amber-400' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-bold text-slate-400">${u.id}</span>
+                  <h3 class="font-extrabold text-lg text-slate-900">${u.nama}</h3>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-bold">${u.plat}</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold text-right ${isWarning ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-100 text-emerald-800'}">
+                  ${isWarning ? `SEGERA SERVIS (Sisa ${sisaKm.toLocaleString('id-ID')} KM)` : 'AMAN'}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <div>
+                  <p class="text-[10px] text-slate-500">Half Day (8j)</p>
+                  <p class="font-bold text-slate-900 mt-0.5">${formatEGP(u.tarifHalfDay)}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-500">Full Day (16j)</p>
+                  <p class="font-bold text-slate-900 mt-0.5">${formatEGP(u.tarifFullDay)}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-500">Overtime/Jam</p>
+                  <p class="font-bold text-emerald-700 mt-0.5">${formatEGP(u.tarifOvertime)}</p>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">KM Saat Ini:</span>
+                  <strong class="text-slate-900">${u.kmSaatIni.toLocaleString('id-ID')} km</strong>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Target Servis:</span>
+                  <strong class="text-slate-900">${u.kmTargetServis.toLocaleString('id-ID')} km</strong>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Sisa Jarak Servis:</span>
+                  <strong class="${isWarning ? 'text-amber-600' : 'text-emerald-600'}">${sisaKm.toLocaleString('id-ID')} km</strong>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div class="h-full ${isWarning ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button onclick="openServiceModal('${u.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-oil-can text-amber-400"></i> Catat Servis / Oli
+              </button>
+              <button onclick="openEditUnitModal('${u.id}')" class="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-gauge-high text-emerald-600"></i> Update KM / Tarif
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openServiceModal(unitId) {
+      const u = appState.armada.find(item => item.id === unitId);
+      if (!u) return;
+      document.getElementById('service-modal-title').textContent = `Catat Servis: ${u.nama} (${u.plat})`;
+      document.getElementById('srv-unit-id').value = u.id;
+      document.getElementById('srv-km-now').value = u.kmSaatIni;
+      document.getElementById('srv-cost').value = 900;
+      document.getElementById('service-modal').classList.remove('hidden');
+    }
+
+    function submitServiceRecord(e) {
+      e.preventDefault();
+      const unitId = document.getElementById('srv-unit-id').value;
+      const u = appState.armada.find(item => item.id === unitId);
+      if (!u) return;
+
+      const kmNow = Number(document.getElementById('srv-km-now').value);
+      const cost = Number(document.getElementById('srv-cost').value);
+      const notes = document.getElementById('srv-notes').value.trim();
+
+      u.kmSaatIni = kmNow;
+      u.kmTargetServis = kmNow + 5000;
+
+      if (cost > 0) {
+        appState.keuangan.unshift({
+          id: 'FIN-' + Date.now(),
+          tanggal: getRelativeDateOnly(0),
+          idUnit: unitId,
+          kategori: 'Ganti Oli/Servis',
+          jenisArus: 'Keluar',
+          nominal: cost,
+          keterangan: `${notes} (${u.nama} @ ${kmNow.toLocaleString('id-ID')} km)`
+        });
+      }
+
+      saveAppState();
+      closeModal('service-modal');
+      showToast(`Servis ${u.nama} tercatat! Target Servis dinaikkan +5.000 km ke ${u.kmTargetServis.toLocaleString('id-ID')} km.`);
+      renderFleetManagement();
+    }
+
+    function openEditUnitModal(unitId) {
+      const u = appState.armada.find(item => item.id === unitId);
+      if (!u) return;
+      document.getElementById('edit-unit-id').value = u.id;
+      document.getElementById('edit-unit-name').value = u.nama;
+      document.getElementById('edit-unit-plate').value = u.plat;
+      document.getElementById('edit-unit-km').value = u.kmSaatIni;
+      document.getElementById('edit-unit-target').value = u.kmTargetServis;
+      document.getElementById('edit-unit-half').value = u.tarifHalfDay;
+      document.getElementById('edit-unit-full').value = u.tarifFullDay;
+      document.getElementById('edit-unit-ot').value = u.tarifOvertime;
+      document.getElementById('edit-unit-modal').classList.remove('hidden');
+    }
+
+    function submitEditUnit(e) {
+      e.preventDefault();
+      const unitId = document.getElementById('edit-unit-id').value;
+      const u = appState.armada.find(item => item.id === unitId);
+      if (!u) return;
+
+      u.nama = document.getElementById('edit-unit-name').value.trim();
+      u.plat = document.getElementById('edit-unit-plate').value.trim().toUpperCase();
+      u.kmSaatIni = Number(document.getElementById('edit-unit-km').value);
+      u.kmTargetServis = Number(document.getElementById('edit-unit-target').value);
+      u.tarifHalfDay = Number(document.getElementById('edit-unit-half').value);
+      u.tarifFullDay = Number(document.getElementById('edit-unit-full').value);
+      u.tarifOvertime = Number(document.getElementById('edit-unit-ot').value);
+
+      saveAppState();
+      closeModal('edit-unit-modal');
+      showToast(`Data & Tarif ${u.nama} berhasil diperbarui!`);
+      renderFleetManagement();
+    }
+
+    function openAddUnitModal() {
+      document.getElementById('add-unit-modal').classList.remove('hidden');
+    }
+
+    function submitAddUnit(e) {
+      e.preventDefault();
+      const newId = 'UNIT-' + String(appState.armada.length + 1).padStart(2, '0');
+      appState.armada.push({
+        id: newId,
+        nama: document.getElementById('new-unit-name').value.trim(),
+        plat: document.getElementById('new-unit-plate').value.trim().toUpperCase(),
+        tarifHalfDay: Number(document.getElementById('new-unit-half').value),
+        tarifFullDay: Number(document.getElementById('new-unit-full').value),
+        tarifOvertime: Number(document.getElementById('new-unit-ot').value),
+        kmSaatIni: Number(document.getElementById('new-unit-km').value),
+        kmTargetServis: Number(document.getElementById('new-unit-target').value)
+      });
+      saveAppState();
+      closeModal('add-unit-modal');
+      showToast('Unit mobil baru berhasil ditambahkan!');
+      renderFleetManagement();
+    }
+
+    // =========================================================
+    // 7. LAPORAN KEUANGAN, SERVIS & LABA PER UNIT
+    // =========================================================
+    let reportInitialized = false;
+
+    function renderFinanceReport() {
+      const monthInput = document.getElementById('report-month-filter');
+      const unitFilterEl = document.getElementById('report-unit-filter');
+      const expUnitEl = document.getElementById('exp-unit');
+      const expDateEl = document.getElementById('exp-tanggal');
+
+      if (!reportInitialized) {
+        monthInput.value = getCurrentMonthStr();
+        reportInitialized = true;
+      }
+      if (!expDateEl.value) expDateEl.value = getRelativeDateOnly(0);
+
+      const prevFilter = unitFilterEl.value;
+      unitFilterEl.innerHTML = `<option value="ALL">Semua Unit Armada</option>` +
+        appState.armada.map(u => `<option value="${u.id}">${u.nama} (${u.plat})</option>`).join('');
+      unitFilterEl.value = prevFilter || 'ALL';
+
+      expUnitEl.innerHTML = appState.armada.map(u => `<option value="${u.id}">${u.nama} (${u.plat})</option>`).join('');
+
+      const selectedMonth = monthInput.value;
+      const selectedUnit = unitFilterEl.value;
+
+      const filteredCashflow = appState.keuangan.filter(k => {
+        if (selectedMonth && !k.tanggal.startsWith(selectedMonth)) return false;
+        if (selectedUnit !== 'ALL' && k.idUnit !== selectedUnit) return false;
+        return true;
+      });
+
+      const unitsToShow = selectedUnit === 'ALL'
+        ? appState.armada
+        : appState.armada.filter(u => u.id === selectedUnit);
+
+      let grandIncome = 0;
+      let grandService = 0;
+      let grandOtherExp = 0;
+      let grandNetProfit = 0;
+      let maxBarValue = 1;
+
+      const unitRows = unitsToShow.map(u => {
+        const unitRecords = filteredCashflow.filter(k => k.idUnit === u.id);
+        const income = unitRecords
+          .filter(k => k.jenisArus === 'Masuk')
+          .reduce((s, k) => s + Number(k.nominal), 0);
+        const serviceCost = unitRecords
+          .filter(k => k.jenisArus === 'Keluar' && k.kategori === 'Ganti Oli/Servis')
+          .reduce((s, k) => s + Number(k.nominal), 0);
+        const otherExp = unitRecords
+          .filter(k => k.jenisArus === 'Keluar' && k.kategori !== 'Ganti Oli/Servis')
+          .reduce((s, k) => s + Number(k.nominal), 0);
+        const totalExpense = serviceCost + otherExp;
+        const netProfit = income - totalExpense;
+
+        grandIncome += income;
+        grandService += serviceCost;
+        grandOtherExp += otherExp;
+        grandNetProfit += netProfit;
+        maxBarValue = Math.max(maxBarValue, income, totalExpense, Math.abs(netProfit));
+
+        return { unit: u, income, serviceCost, otherExp, totalExpense, netProfit };
+      });
+
+      const totalAllExpense = grandService + grandOtherExp;
+
+      document.getElementById('report-kpi-cards').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Total Pemasukan</span>
+          <p class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-1.5">${formatEGP(grandIncome)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Total Pengeluaran</span>
+          <p class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1.5">${formatEGP(totalAllExpense)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Laba Bersih</span>
+          <p class="text-lg sm:text-xl font-extrabold ${grandNetProfit >= 0 ? 'text-blue-600' : 'text-rose-600'} mt-1.5">${formatEGP(grandNetProfit)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Unit Aktif</span>
+          <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">${unitsToShow.length} Unit</p>
+        </div>
+      `;
+
+      document.getElementById('unit-comparison-chart').innerHTML = unitRows.map(r => {
+        const incPct = Math.round((r.income / maxBarValue) * 100);
+        const expPct = Math.round((r.totalExpense / maxBarValue) * 100);
+        const profitPct = Math.max(0, Math.round((r.netProfit / maxBarValue) * 100));
+
+        return `
+          <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-900">${r.unit.nama} <span class="font-mono text-slate-500">(${r.unit.plat})</span></span>
+              <span class="font-extrabold ${r.netProfit >= 0 ? 'text-blue-700' : 'text-rose-600'}">Laba Bersih: ${formatEGP(r.netProfit)}</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-[11px] text-slate-600">Pemasukan</span>
+                <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${incPct}%"></div>
+                </div>
+                <span class="w-28 text-right text-[11px] font-bold text-emerald-700">${formatEGP(r.income)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-[11px] text-slate-600">Pengeluaran</span>
+                <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full transition-all" style="width: ${expPct}%"></div>
+                </div>
+                <span class="w-28 text-right text-[11px] font-bold text-rose-700">${formatEGP(r.totalExpense)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-[11px] text-slate-600">Laba Bersih</span>
+                <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-600 rounded-full transition-all" style="width: ${profitPct}%"></div>
+                </div>
+                <span class="w-28 text-right text-[11px] font-bold text-blue-700">${formatEGP(r.netProfit)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('unit-profit-tbody').innerHTML = unitRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900">${r.unit.nama}</div>
+            <div class="text-[11px] font-mono text-slate-500">${r.unit.plat}</div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-semibold text-emerald-600">${formatEGP(r.income)}</td>
+          <td class="py-3.5 px-4 text-right text-amber-700">${formatEGP(r.serviceCost)}</td>
+          <td class="py-3.5 px-4 text-right text-rose-600">${formatEGP(r.otherExp)}</td>
+          <td class="py-3.5 px-4 text-right font-extrabold ${r.netProfit >= 0 ? 'text-blue-700' : 'text-rose-600'}">
+            ${formatEGP(r.netProfit)}
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('unit-profit-tfoot').innerHTML = `
+        <tr>
+          <td class="py-3.5 px-4">TOTAL KESELURUHAN</td>
+          <td class="py-3.5 px-4 text-right text-emerald-400">${formatEGP(grandIncome)}</td>
+          <td class="py-3.5 px-4 text-right text-amber-300">${formatEGP(grandService)}</td>
+          <td class="py-3.5 px-4 text-right text-rose-300">${formatEGP(grandOtherExp)}</td>
+          <td class="py-3.5 px-4 text-right text-white text-base">${formatEGP(grandNetProfit)}</td>
+        </tr>
+      `;
+
+      const tbody = document.getElementById('cashflow-history-tbody');
+      if (filteredCashflow.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada catatan transaksi kas pada bulan/unit terpilih.</td></tr>`;
+      } else {
+        tbody.innerHTML = filteredCashflow.map(k => {
+          const u = appState.armada.find(item => item.id === k.idUnit);
+          const isIn = k.jenisArus === 'Masuk';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono text-slate-600">${k.tanggal}</td>
+              <td class="py-3 px-4 font-semibold text-slate-800">${u ? u.nama : k.idUnit}</td>
+              <td class="py-3 px-4">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${k.kategori}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-slate-600">${k.keterangan}</td>
+              <td class="py-3 px-4 text-right font-bold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isIn ? '+' : '-'} ${formatEGP(k.nominal)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function submitExpenseForm(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById('exp-tanggal').value;
+      const idUnit = document.getElementById('exp-unit').value;
+      const jenisArus = document.getElementById('exp-arus').value;
+      const kategori = document.getElementById('exp-kategori').value;
+      const nominal = Number(document.getElementById('exp-nominal').value);
+      const keterangan = document.getElementById('exp-keterangan').value.trim();
+
+      appState.keuangan.unshift({
+        id: 'FIN-' + Date.now(),
+        tanggal,
+        idUnit,
+        kategori,
+        jenisArus,
+        nominal,
+        keterangan
+      });
+
+      saveAppState();
+      document.getElementById('exp-nominal').value = '';
+      document.getElementById('exp-keterangan').value = '';
+      showToast('Catatan kas berhasil disimpan!');
+      renderFinanceReport();
+    }
+
+    function showAllMonthsReport() {
+      document.getElementById('report-month-filter').value = '';
+      document.getElementById('report-unit-filter').value = 'ALL';
+      renderFinanceReport();
+    }
+
+    // =========================================================
+    // 8. UTILITAS BACKUP JSON & RESET DATA CONTOH
+    // =========================================================
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_lintas_mesir_${getRelativeDateOnly(0)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File backup (.json) berhasil diunduh!');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.armada || !parsed.transaksi || !parsed.penyewa) {
+            throw new Error('Struktur JSON tidak valid');
+          }
+          appState = parsed;
+          saveAppState();
+          showToast('Backup (.json) berhasil dipulihkan!');
+          switchTab('dashboard');
+        } catch (err) {
+          showToast('File JSON tidak valid atau rusak.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openResetConfirmModal() {
+      document.getElementById('reset-confirm-modal').classList.remove('hidden');
+    }
+
+    function executeResetDemoData() {
+      appState = createInitialDemoData();
+      saveAppState();
+      closeModal('reset-confirm-modal');
+      showToast('Data berhasil dikembalikan ke data awal Lintas Mesir!');
+      switchTab('dashboard');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
